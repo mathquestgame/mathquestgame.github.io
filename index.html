@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Math Quest</title>
-<meta name="claude:search" content="A math adventure game for students from grade 2 through high school. Bolt the robot travels across five worlds on a map, answering math questions to beat monsters and bosses and recover the stolen Number Crystals, with story scenes, stars, coins and a workshop for weapon, armor and energy upgrades. Teachers set the grade level, daily pace and practice topics and copy a progress report. Similar to a classroom math RPG or arithmetic quest game.">
+<meta name="claude:search" content="A math adventure game for students from grade 2 through high school. Bolt the robot travels across five worlds on a map, answering math questions to beat monsters and bosses and recover the stolen Number Crystals, with story scenes, stars, coins and a workshop for weapon, armor and energy upgrades. Teachers create a class code, students join with a nickname, and a class dashboard shows each student's progress, accuracy and weakest topic. Teachers also set the grade level, daily pace and practice topics. Similar to a classroom math RPG or arithmetic quest game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -154,6 +154,23 @@ label{display:block;font-weight:800;margin-bottom:6px}
 .howto li{background:var(--panel);border-radius:18px;padding:16px;border:2px solid var(--line)}
 .howto b{display:block;font-family:"Baloo 2",sans-serif;font-size:22px;line-height:1.1;margin-bottom:4px}
 
+/* class */
+.tin{font:700 17px Nunito,sans-serif;height:48px;padding:0 12px;border:3px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%;max-width:340px;display:block;margin-bottom:12px}
+.row .tin{margin:0;flex:1;min-width:180px}
+.big{font-size:20px}
+.keys{background:var(--yel);color:#10202a;border-radius:18px;padding:16px 18px;margin-top:14px}
+.keys b{font:800 24px/1.3 ui-monospace,Consolas,monospace;display:block;overflow-wrap:anywhere}
+.dash{margin-top:32px;border-top:2px solid var(--line);padding-top:24px}
+.dh{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between;margin-bottom:14px}
+.dh .code{display:inline-block;margin:0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:10px 8px;border-bottom:2px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-size:14px}
+td .ghost{min-height:36px;padding:0 10px;font-size:14px}
+.warn{color:var(--bad);font-weight:800}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--muted);font-weight:700}}
+
 /* certificate */
 .cert{max-width:780px;margin:0 auto;background:#fffdf5;color:#10202a;border:10px double #d18f00;border-radius:18px;padding:clamp(20px,4vw,44px);text-align:center}
 .cert .k{color:#8a6a10;font-weight:800}
@@ -209,6 +226,39 @@ footer{color:var(--muted);font-size:14px}
 
 <section id="vShop" class="band" hidden></section>
 
+<section id="vClass" class="band" hidden>
+  <div class="wrap cols">
+    <div>
+      <h2>Join your class</h2>
+      <div id="joinBox">
+        <p>Ask your teacher for the 6-character class code. Use a nickname, like your first name and last initial. Never use your full name.</p>
+        <label for="jCode">Class code</label><input id="jCode" class="tin" maxlength="8" autocomplete="off" spellcheck="false" placeholder="ABC123">
+        <label for="jNick">Nickname</label><input id="jNick" class="tin" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Sam K">
+        <button type="button" class="go" id="join">Join class</button>
+      </div>
+      <div id="inBox" hidden>
+        <p class="big">You're in <b id="inName"></b> as <b id="inNick"></b>.</p>
+        <p>Your stars, crystals and practice results are shared with your teacher after each battle.</p>
+        <p class="note" id="syncMsg"></p>
+        <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="syncNow">Sync now</button><button type="button" class="ghost" id="leaveCls">Leave class</button></div>
+      </div>
+      <p class="note" id="joinMsg"></p>
+    </div>
+    <div>
+      <h2>For teachers</h2>
+      <p>Create a class, give students the class code, and see everyone's progress here. No teacher account is needed.</p>
+      <label for="cName">Class name</label>
+      <div class="row"><input id="cName" class="tin" maxlength="40" autocomplete="off" placeholder="Room 12 math"><button type="button" class="go" id="mkClass">Create class</button></div>
+      <div id="newCls"></div>
+      <h3>Open a class dashboard</h3>
+      <div class="row"><input id="tKey" class="tin" aria-label="Teacher key" placeholder="Teacher key" autocomplete="off" spellcheck="false"><button type="button" class="go" id="openCls">Open</button></div>
+      <div class="chips" id="myCls" style="margin-top:12px"></div>
+      <p class="note" id="tMsg"></p>
+    </div>
+  </div>
+  <div class="wrap dash" id="dash" hidden></div>
+</section>
+
 <section id="vTeach" class="band" hidden>
   <div class="wrap cols">
     <div>
@@ -243,6 +293,7 @@ footer{color:var(--muted);font-size:14px}
       <li><b>Stars mean mastery</b>3 stars for 90% correct, 2 stars for 70%. A boss opens only after 12 stars in its world, so guessing doesn't get far.</li>
       <li><b>About a month</b>At 2 new stages a day the adventure takes at least 18 play days. Replays and free practice are open any time.</li>
       <li><b>Coins and upgrades</b>Correct answers and cleared stages earn coins. The Workshop turns them into weapon, armor and energy upgrades.</li>
+      <li><b>Class dashboard</b>In the Class tab, create a class and share its code. Students join with a nickname, and you see each one's crystals, stars, accuracy and weakest topic.</li>
     </ul>
   </div>
 </section>
@@ -425,7 +476,7 @@ const SC={
 const PORT={pi:['Professor Pi',owl],bolt:['Bolt',()=>`<svg viewBox="-110 -236 220 250" role="img" aria-label="Bolt the robot">${heroSvg(S.up)}</svg>`],king:['The Muddle King',()=>`<svg viewBox="-140 -270 280 290" role="img" aria-label="The Muddle King">${monSvg('#7b3fd6',1,1,1)}</svg>`]};
 
 /* ---------- state ---------- */
-const S={band:'g2',view:'map',coins:0,up:{w:0,a:0,c:0},stars:Array(35).fill(0),seen:[],day:'',dayN:0,limit:2,off:{},stats:{},flv:1,name:'',b:null,scene:null};
+const S={band:'g2',view:'map',coins:0,up:{w:0,a:0,c:0},stars:Array(35).fill(0),seen:[],day:'',dayN:0,limit:2,off:{},stats:{},flv:1,name:'',b:null,scene:null,cls:null,tcls:[],dash:null};
 const band=()=>BANDS.find(b=>b.id===S.band)||BANDS[0];
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const dayN=()=>S.day===today()?S.dayN:0;
@@ -438,7 +489,7 @@ const nodeTopic=i=>{const T=band().topics,wi=Math.floor(i/7);return T[(wi*6+i%7)
 const bossTopics=wi=>[...new Set([0,1,2,3,4,5].map(k=>nodeTopic(wi*7+k)))];
 const on=()=>band().topics.filter(t=>!S.off[S.band+':'+t.id]);
 const freeMax=()=>Math.min(300,100+(S.flv-1)*20);
-const save=()=>{try{const{b,scene,view,...keep}=S;localStorage.setItem('mathquest.v2',JSON.stringify(keep))}catch(e){}};
+const save=()=>{try{const{b,scene,view,dash,...keep}=S;localStorage.setItem('mathquest.v2',JSON.stringify(keep))}catch(e){}};
 
 /* ---------- save codes ---------- */
 const B=BigInt,ck=t=>([...t].reduce((a,ch,i)=>a+parseInt(ch,36)*(i+1),0)%36).toString(36).toUpperCase();
@@ -447,7 +498,7 @@ const dec=code=>{let t=String(code).toUpperCase().replace(/[^0-9A-Z]/g,'');if(t.
  const coins=pop(100000),stars=[];for(let i=0;i<35;i++)stars.unshift(pop(4));const limit=pop(4),c2=pop(6),a=pop(6),w=pop(6),bi=pop(4);if(n!==1n||!BANDS[bi])return null;return{band:BANDS[bi].id,up:{w,a,c:c2},limit,stars,coins}};
 
 /* ---------- navigation ---------- */
-const TABS=[['map','Adventure'],['shop','Workshop'],['free','Free practice'],['teach','Teachers']];
+const TABS=[['map','Adventure'],['shop','Workshop'],['free','Free practice'],['class','Class'],['teach','Teachers']];
 const tabOf=()=>S.view==='battle'?(S.b&&S.b.mode==='free'?'free':'map'):['story','cert'].includes(S.view)?'map':S.view;
 const go=v=>{S.view=v;if(v!=='battle')S.b=null;if(v!=='story')S.scene=null;render();scrollTo({top:0})};
 const adventure=()=>{if(!S.seen.includes('intro'))playScene('intro');else go('map')};
@@ -458,9 +509,9 @@ const render=()=>{
  $('grades').innerHTML=BANDS.map(b=>`<button type="button" data-act="band:${b.id}" aria-pressed="${b.id===S.band}">${b.name}</button>`).join('');
  const t=tabOf();$('nav').innerHTML=TABS.map(([k,l])=>`<button type="button" data-act="nav:${k}"${k===t?' aria-current="page"':''}>${l}</button>`).join('');
  renderCoins();
- const V={map:'vMap',battle:'vBattle',story:'vStory',shop:'vShop',teach:'vTeach',cert:'vCert'};
+ const V={map:'vMap',battle:'vBattle',story:'vStory',shop:'vShop',class:'vClass',teach:'vTeach',cert:'vCert'};
  for(const[k,id]of Object.entries(V))$(id).hidden=k!==S.view;
- ({map:renderMap,battle:renderBattle,story:renderStory,shop:renderShop,teach:renderTeach,cert:renderCert})[S.view]()};
+ ({map:renderMap,battle:renderBattle,story:renderStory,shop:renderShop,class:renderClass,teach:renderTeach,cert:renderCert})[S.view]()};
 const renderCoins=()=>{$('coins').innerHTML=coinIcon+S.coins};
 
 /* ---------- map ---------- */
@@ -503,14 +554,14 @@ const check=()=>{const b=S.b,c=b&&b.cur;if(!c||b.busy||c.done||b.banner)return;c
   zap(()=>{if(S.b!==b)return;b.busy=0;renderBars();if(b.mhp<=0)win();else newQ()})}
  else{b.streak=0;b.hp=Math.max(0,b.hp-hitAmt(b));c.done=1;fb(`Not quite. The answer is ${c.show||M(c.a)}.`,'bad',c.hint);hurt();renderBars();renderQ();if(b.hp<=0)setTimeout(()=>{if(S.b===b)lose()},600)}
  save();renderStats();renderCoins()};
-const win=()=>{const b=S.b;
+const win=()=>{const b=S.b;syncSoon();
  if(b.mode==='free'){b.banner={t:`You beat ${b.mon[0]}!`,p:`Level ${S.flv+1} is next. You earned ${b.earned} coins.`,a:[['Next monster','fnext']]};return renderBanner()}
  const acc=b.right/b.tries,st=acc>=.9?3:acc>=.7?2:1,first=!cleared(b.i),bonus=first?20+10*st+(b.boss?80:0):5*st;
  if(first){if(S.day!==today()){S.day=today();S.dayN=0}S.dayN++}
  S.stars[b.i]=Math.max(S.stars[b.i],st);S.coins+=bonus;b.earned+=bonus;save();renderCoins();
  const a=[];if(b.boss&&first)a.push(['Continue the story','story']);else{if(b.i%7<6&&unlocked(b.i+1)&&!blocked(b.i+1))a.push(['Next stage','next']);a.push(['Back to map','map']);a.push(['Play again','retry'])}
  b.banner={t:b.boss?`You beat ${b.mon[0]}!`:'Stage clear!',s:st,p:`${b.right} of ${b.tries} correct. You earned ${b.earned} coins.`+(b.boss&&first?` You found the ${WORLDS[b.wi].crystal}!`:st<3?' Get 90% correct for 3 stars.':''),a};renderBanner()};
-const lose=()=>{const b=S.b;b.banner=b.mode==='free'?{t:'Bolt is out of energy',p:'Recharge and keep practising. Your coins are safe.',a:[['Recharge','frecharge']]}:{t:'Bolt is out of energy',p:'Your coins are safe. Try again, or upgrade your armor and energy core in the Workshop.',a:[['Try again','retry'],['Workshop','shop']]};renderBanner()};
+const lose=()=>{const b=S.b;syncSoon();b.banner=b.mode==='free'?{t:'Bolt is out of energy',p:'Recharge and keep practising. Your coins are safe.',a:[['Recharge','frecharge']]}:{t:'Bolt is out of energy',p:'Your coins are safe. Try again, or upgrade your armor and energy core in the Workshop.',a:[['Try again','retry'],['Workshop','shop']]};renderBanner()};
 const BA={map:()=>go('map'),shop:()=>go('shop'),retry:()=>startStage(S.b.i),next:()=>startStage(S.b.i+1),story:()=>playScene(S.b.wi===4?'end':'w'+S.b.wi),fnext:()=>{S.flv++;save();startFree()},frecharge:()=>startFree()};
 
 /* ---------- story, shop, teachers, certificate ---------- */
@@ -524,16 +575,62 @@ const renderChips=()=>{$('chips').innerHTML=band().topics.map(t=>`<button type="
 const renderTeach=()=>{$('limit').value=String(S.limit);renderChips();renderRep();$('code').textContent=enc()};
 const renderCert=()=>{$('certName').value=S.name||'';$('cBand').textContent=band().name;$('cStars').textContent=S.stars.reduce((a,b)=>a+b,0);$('cGems').innerHTML=WORLDS.map(w=>gem(w.gem,1)).join('');$('cDate').textContent=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'})};
 
+/* ---------- classes (Supabase) ---------- */
+const API='https://wbukoxetghfaghqfouyq.supabase.co/rest/v1/rpc/',PUB='sb_publishable_8azPkTdi-CFJz4Z3CsTIOw_NC9x94nW';
+const ERR={bad_code:"No class has that code. Check it with your teacher.",bad_nick:"Use 1 to 20 letters or numbers for your nickname.",nick_taken:"Someone in this class already has that nickname. Try adding a letter or number.",class_full:"This class is full (100 students).",bad_key:"That teacher key doesn't match any class. Check each letter and number.",bad_name:"Give the class a name of 1 to 40 characters.",full:"New classes can't be created right now. Try again later.",not_found:"You're no longer in that class. Your teacher may have removed you or deleted the class.",network:"Couldn't reach the class server. Check your internet connection and try again. Class features work on the website version of Math Quest."};
+const rpc=async(fn,args)=>{let r;try{r=await fetch(API+fn,{method:'POST',headers:{apikey:PUB,'Content-Type':'application/json'},body:JSON.stringify(args)})}catch(e){throw new Error('network')}const j=await r.json().catch(()=>null);if(!r.ok){const m=String(j&&j.message||'').match(/MQ:(\w+)/);throw new Error(m?m[1]:'network')}return j};
+const em=e=>ERR[e.message]||ERR.network;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ALLT=Object.fromEntries(BANDS.flatMap(b=>b.topics.map(t=>[b.id+':'+t.id,t.name])));
+const ago=iso=>{const d=Math.floor((Date.now()-new Date(iso))/864e5);return d<1?'today':d===1?'yesterday':d+' days ago'};
+const syncData=()=>({v:1,band:S.band,cr:WORLDS.filter((w,i)=>cleared(i*7+6)).length,st:S.stars.reduce((a,b)=>a+b,0),stars:S.stars.join(''),coins:S.coins,up:[S.up.w,S.up.a,S.up.c],flv:S.flv,stats:S.stats});
+let syncT=0;
+const syncSoon=()=>{if(!S.cls)return;clearTimeout(syncT);syncT=setTimeout(doSync,1200)};
+const doSync=async()=>{const c=S.cls;if(!c)return;try{await rpc('mq_sync',{p_student:c.sid,p_key:c.skey,p_data:syncData()});c.last=new Date().toISOString();c.err=0}catch(e){if(e.message==='not_found'){S.cls=null;S.clsNote=ERR.not_found}else c.err=1}save();if(S.view==='class')renderClass()};
+
+const renderClass=()=>{const c=S.cls;$('joinBox').hidden=!!c;$('inBox').hidden=!c;
+ if(c){$('inName').textContent=c.name;$('inNick').textContent=c.nick;$('syncMsg').textContent=c.err?'Not shared yet. Math Quest will try again after your next battle.':c.last?`Last shared with your teacher: ${new Date(c.last).toLocaleString()}`:'Sharing your progress…'}
+ $('joinMsg').textContent=S.clsNote||'';
+ $('myCls').innerHTML=S.tcls.map((t,i)=>`<button type="button" aria-pressed="true" data-act="tcls:${i}">${esc(t.name)} · ${esc(t.code)}</button>`).join('');
+ renderDash()};
+const stuRow=s=>{const d=s.data&&typeof s.data==='object'?s.data:{},b=BANDS.find(x=>x.id===d.band),st=d.stats&&typeof d.stats==='object'?d.stats:{},pre=(b?b.id:'')+':';let n=0,r=0,weak=null;
+ for(const[k,v]of Object.entries(st)){if(!k.startsWith(pre)||!Array.isArray(v)||!ALLT[k])continue;const a=+v[0]||0,c=+v[1]||0;n+=a;r+=c;if(a>=5&&c/a<.7&&(!weak||c/a<weak[1]))weak=[ALLT[k],c/a]}
+ return{id:s.id,nick:s.nick,lvl:b?b.name:'–',cr:+d.cr||0,st:+d.st||0,acc:n?Math.round(r/n*100):null,weak:weak?weak[0]:'',last:d.v?s.updated:null}};
+const renderDash=()=>{const D=S.dash,el=$('dash');el.hidden=!D;if(!D)return;const rows=D.students.map(stuRow),agg={};
+ for(const s of D.students){const st=s.data&&s.data.stats;if(!st||typeof st!=='object')continue;for(const[k,v]of Object.entries(st)){if(!ALLT[k]||!Array.isArray(v))continue;const a=agg[k]||(agg[k]=[0,0]);a[0]+=+v[0]||0;a[1]+=+v[1]||0}}
+ const tops=Object.entries(agg).filter(([,v])=>v[0]>0).sort((a,b)=>a[1][1]/a[1][0]-b[1][1]/b[1][0]);
+ el.innerHTML=`<div class="dh"><div><h2>${esc(D.name)}</h2><p>Class code for students: <span class="code">${esc(D.code)}</span></p><p class="note">${rows.length} student${rows.length===1?'':'s'} · updated at ${new Date(D.at).toLocaleTimeString()}</p></div><div class="row"><button type="button" class="go" data-act="dref">Refresh</button><button type="button" class="ghost" data-act="dcopy">Copy roster</button><button type="button" class="ghost" data-act="ddel">${D.arm?'Click again to delete the class':'Delete class'}</button></div></div>
+ ${D.msg?`<p class="alert">${esc(D.msg)}</p>`:''}
+ ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nickname</th><th>Level</th><th>Crystals</th><th>Stars</th><th>Accuracy</th><th>Needs practice</th><th>Last played</th><th><span hidden>Remove</span></th></tr></thead><tbody>${rows.map(r=>`<tr><td data-l="Nickname"><b>${esc(r.nick)}</b></td><td data-l="Level">${esc(r.lvl)}</td><td data-l="Crystals">${r.cr} of 5</td><td data-l="Stars">${r.st} of 105</td><td data-l="Accuracy">${r.acc==null?'–':r.acc+'%'}</td><td data-l="Needs practice">${r.weak?`<span class="warn">${esc(r.weak)}</span>`:'–'}</td><td data-l="Last played">${r.last?ago(r.last):'not yet'}</td><td><button type="button" class="ghost" data-act="drm:${esc(r.id)}">${D.rm===r.id?'Confirm remove':'Remove'}</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="alert">No students yet. Give them the class code above. They join from the Class tab in Math Quest.</p>'}
+ ${tops.length?`<h3>Class accuracy by topic</h3><p class="note">Lowest first, across all students.</p><div class="rep">${tops.map(([k,[n,r]])=>{const p=Math.round(r/n*100);return`<div class="rr"><span>${esc(ALLT[k])}</span><span class="t"><i style="width:${p}%"></i></span><span>${p}%</span></div>`}).join('')}</div>`:''}`};
+const openDash=async(key,msg='')=>{$('tMsg').textContent='Opening the class…';try{const j=await rpc('mq_report',{p_teacher_key:key});S.dash={key,name:j.name,code:j.code,students:j.students||[],at:Date.now(),msg};if(!S.tcls.some(t=>t.key===key)){S.tcls.push({key,name:j.name,code:j.code});save()}$('tMsg').textContent='';renderClass()}catch(e){$('tMsg').textContent=em(e)}};
+const dashAct=async(a,v)=>{const D=S.dash;if(!D)return;
+ if(a==='dref')openDash(D.key);
+ else if(a==='dcopy'){const t=[`${D.name} (class code ${D.code})`,'Nickname, Level, Crystals, Stars, Accuracy, Needs practice, Last played',...D.students.map(stuRow).map(r=>[r.nick,r.lvl,r.cr+' of 5',r.st+' of 105',r.acc==null?'-':r.acc+'%',r.weak||'-',r.last?ago(r.last):'not yet'].join(', '))].join('\n');try{await navigator.clipboard.writeText(t);D.msg='Roster copied.'}catch(e){D.msg='Copy was blocked by the browser.'}renderDash()}
+ else if(a==='ddel'){if(!D.arm){D.arm=1;D.msg='Deleting the class removes every student and all their class progress from the server. It cannot be undone.';renderDash();return}
+  try{await rpc('mq_delete_class',{p_teacher_key:D.key});S.tcls=S.tcls.filter(t=>t.key!==D.key);S.dash=null;save();$('tMsg').textContent='The class was deleted.';renderClass()}catch(e){D.arm=0;D.msg=em(e);renderDash()}}
+ else if(a==='drm'){if(D.rm!==v){D.rm=v;D.msg='';renderDash();return}try{await rpc('mq_remove_student',{p_teacher_key:D.key,p_student:v});openDash(D.key,'Student removed.')}catch(e){D.msg=em(e);renderDash()}}};
+$('join').addEventListener('click',async()=>{const code=$('jCode').value.trim(),nick=$('jNick').value.trim();if(!code||!nick){$('joinMsg').textContent='Type the class code and a nickname.';return}
+ $('joinMsg').textContent='Joining…';try{const j=await rpc('mq_join_class',{p_code:code,p_nick:nick});S.cls={sid:j.student_id,skey:j.student_key,name:j.class_name,code:j.code,nick:j.nick};S.clsNote='';save();$('jCode').value='';$('jNick').value='';renderClass();doSync()}catch(e){$('joinMsg').textContent=em(e)}});
+$('syncNow').addEventListener('click',()=>{$('syncMsg').textContent='Sharing…';doSync()});
+let leaveArm=0;$('leaveCls').addEventListener('click',async()=>{if(!leaveArm){leaveArm=1;$('leaveCls').textContent='Click again to leave';$('syncMsg').textContent='Leaving deletes your class progress from the server. Your game on this device stays.';setTimeout(()=>{leaveArm=0;$('leaveCls').textContent='Leave class'},6000);return}
+ leaveArm=0;$('leaveCls').textContent='Leave class';try{await rpc('mq_leave',{p_student:S.cls.sid,p_key:S.cls.skey})}catch(e){if(e.message==='network'){$('syncMsg').textContent=ERR.network;return}}S.cls=null;S.clsNote='You left the class.';save();renderClass()});
+$('mkClass').addEventListener('click',async()=>{const n=$('cName').value.trim();if(!n){$('tMsg').textContent='Type a class name first.';return}$('tMsg').textContent='Creating…';
+ try{const j=await rpc('mq_create_class',{p_name:n});$('cName').value='';$('newCls').innerHTML=`<div class="keys"><p>Class code for students</p><b>${esc(j.code)}</b><p style="margin-top:10px">Your secret teacher key</p><b>${esc(j.teacher_key)}</b><p style="margin-top:10px">Write the teacher key down and keep it private. It's the only way to open this class's dashboard on another device. It's saved on this device too, so don't create classes on a student's device.</p></div>`;await openDash(j.teacher_key)}catch(e){$('tMsg').textContent=em(e)}});
+$('openCls').addEventListener('click',()=>{const k=$('tKey').value.trim();if(!k){$('tMsg').textContent='Type your teacher key.';return}$('tKey').value='';openDash(k)});
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const[a,v]=el.dataset.act.split(':');
  if(a==='nav'){v==='map'?adventure():v==='free'?startFree():go(v)}
  else if(a==='band'){if(v===S.band)return;S.band=v;save();if(S.view==='battle')S.b.mode==='free'?startFree():go('map');else render()}
  else if(a==='node')startStage(+v);
  else if(a==='ban'){BA[v]&&BA[v]()}
- else if(a==='leave')go('map');
+ else if(a==='leave'){go('map');syncSoon()}
+ else if(a==='tcls'){const t=S.tcls[+v];if(t)openDash(t.key)}
+ else if(['dref','dcopy','ddel','drm'].includes(a))dashAct(a,v);
  else if(a==='snext'){S.scene.i++;S.scene.i>=SC[S.scene.id].length?endScene():renderStory()}
  else if(a==='sskip')endScene();
- else if(a==='buy'){const l=S.up[v],c=COST[l];if(l<5&&S.coins>=c){S.coins-=c;S.up[v]++;save();renderCoins();renderShop(`Upgraded to ${GEAR[v].tiers[S.up[v]]}!`)}}
+ else if(a==='buy'){const l=S.up[v],c=COST[l];if(l<5&&S.coins>=c){S.coins-=c;S.up[v]++;save();syncSoon();renderCoins();renderShop(`Upgraded to ${GEAR[v].tiers[S.up[v]]}!`)}}
  else if(a==='chip'){const k=S.band+':'+v;if(!S.off[k]&&on().length===1){$('copied').textContent='Keep at least one practice topic turned on.';return}S.off[k]=!S.off[k];save();renderChips()}});
 $('f').addEventListener('submit',e=>{e.preventDefault();check()});
 $('pad').innerHTML=['7','8','9','−','⌫','4','5','6','/','.','1','2','3',':','0'].map(k=>`<button type="button" data-k="${k}" aria-label="${k==='⌫'?'Delete':k}">${k}</button>`).join('');
@@ -557,8 +654,10 @@ $('print').addEventListener('click',()=>{try{window.print()}catch(e){}});
 /* ---------- start ---------- */
 const start=d=>{if(d&&Array.isArray(d.stars))Object.assign(S,d);else{try{const s=JSON.parse(localStorage.getItem('mathquest.v2')||'null');if(s)Object.assign(S,s);else{const o=JSON.parse(localStorage.getItem('mathquest.v1')||'{}');for(const k of['band','off','stats'])if(o[k]!=null)S[k]=o[k]}}catch(e){}}
  if(!BANDS.some(b=>b.id===S.band))S.band='g2';if(!Array.isArray(S.stars)||S.stars.length!==35)S.stars=Array(35).fill(0);
+ if(!Array.isArray(S.tcls))S.tcls=[];S.dash=null;
  if(S.b)S.b.busy=0;if(!S.view||(S.view==='battle'&&!S.b)||(S.view==='story'&&!S.scene))S.view='map';
  if(S.view==='map'&&!S.seen.includes('intro'))playScene('intro');else render();
+ syncSoon();
  window.claude?.hot?.snapshot?.(()=>S)};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
