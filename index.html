@@ -4,49 +4,91 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Math Quest</title>
-<meta name="claude:search" content="A math battle game for students from grade 2 through high school. Players answer math questions so their robot can zap a cartoon monster, then level up to tougher monsters and harder problems. Teachers pick the grade and topics and copy a progress report. Similar to a classroom math practice or arithmetic drill game.">
+<meta name="claude:search" content="A math adventure game for students from grade 2 through high school. Bolt the robot travels across five worlds on a map, answering math questions to beat monsters and bosses and recover the stolen Number Crystals, with story scenes, stars, coins and a workshop for weapon, armor and energy upgrades. Teachers set the grade level, daily pace and practice topics and copy a progress report. Similar to a classroom math RPG or arithmetic quest game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#071d21);--ink:light-dark(#10202a,#eaf6f7);--panel:light-dark(#fff,#0f2f35);--line:light-dark(#eadfc8,#1f4b53);--top:light-dark(#19b5c9,#0b4d57);--pink:#ff3d7f;--yel:#ffd25a;--sky1:light-dark(#c9f6f9,#0a2f38);--sky2:light-dark(#5fd3df,#13606c);--hill1:light-dark(#a6e6e8,#164f58);--hill2:light-dark(#77d3cc,#1c6a6c);--sand:light-dark(#ffd25a,#b98b20);--sand2:light-dark(#f0b432,#8c6812);--muted:light-dark(#566870,#a3bcc1);--ok:light-dark(#0a7a55,#62e0ad);--bad:light-dark(#c3245a,#ff7aa6)}
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#071d21);--ink:light-dark(#10202a,#eaf6f7);--panel:light-dark(#fff,#0f2f35);--line:light-dark(#eadfc8,#1f4b53);--top:light-dark(#19b5c9,#0b4d57);--pink:#ff3d7f;--yel:#ffd25a;--sky1:light-dark(#c9f6f9,#0a2f38);--muted:light-dark(#566870,#a3bcc1);--ok:light-dark(#0a7a55,#62e0ad);--bad:light-dark(#c3245a,#ff7aa6);--star:light-dark(#d18f00,#ffd25a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
+[hidden]{display:none!important}
 header{background:var(--top);color:#fff}
+header.band{padding-block:14px}
 header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
-header.band{padding-block:16px}
-h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+.hr{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
 h1{font-size:clamp(32px,5vw,46px)}
-h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:12px}
-button{font:inherit;font-weight:800;cursor:pointer;min-height:44px;border-radius:14px;border:0}
-button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-.seg{display:flex;flex-wrap:wrap;gap:8px}
-.seg button{background:rgba(255,255,255,.2);color:#fff;padding:0 16px;border-radius:999px}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:10px}
+h3{font-size:24px;margin:18px 0 8px}
+button,select{font:inherit;font-weight:800;cursor:pointer;min-height:44px;border-radius:14px;border:0}
+button:disabled{cursor:not-allowed;opacity:.5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.coin{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.2);padding:6px 14px;border-radius:999px;font-weight:800;font-size:18px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{background:rgba(255,255,255,.2);color:#fff;padding:0 14px;border-radius:999px}
 .seg button[aria-pressed=true]{background:#fff;color:#0b4d57}
+.tabs{background:var(--panel);border-bottom:2px solid var(--line)}
+.tabs.band{padding-block:8px}
+.tabs .wrap{display:flex;gap:8px;overflow-x:auto}
+.tabs button{flex:none;background:transparent;color:var(--ink);padding:0 18px;border-radius:999px}
+.tabs button[aria-current=page]{background:var(--ink);color:var(--bg)}
+.go{background:var(--pink);color:#fff;padding:0 22px}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);padding:0 16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{color:var(--muted);margin:10px 0 0}
+p{margin:6px 0}
+
+/* map */
+.top{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;margin-bottom:18px;font-weight:700;color:var(--muted)}
+.top b{color:var(--ink);font-size:20px}
+.gems{display:flex;gap:6px}
+.alert{background:var(--yel);color:#10202a;border-radius:16px;padding:12px 16px;font-weight:700;margin-bottom:18px}
+.worlds{display:grid;gap:20px}
+.world{background:var(--panel);border:2px solid var(--line);border-radius:22px;overflow:hidden}
+.world svg.art{display:block;width:100%;height:130px}
+.world.lock svg.art{filter:grayscale(1);opacity:.55}
+.wb{padding:16px clamp(16px,2.4vw,24px) 20px}
+.wb h3{margin:0 0 2px;font-size:clamp(24px,3vw,30px)}
+.found{color:var(--ok);font-size:.7em;margin-left:8px}
+.nodes{display:flex;flex-wrap:wrap;gap:10px 6px;margin-top:12px}
+.node{width:96px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;padding:4px 0;color:var(--ink);border-radius:14px}
+.node i{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;font-style:normal;font-size:20px;border:3px solid var(--line);background:var(--bg)}
+.node.done i{background:var(--top);color:#fff;border-color:var(--top)}
+.node.open i{border-color:var(--pink);background:var(--panel);box-shadow:0 0 0 5px rgba(255,61,127,.22)}
+.node.boss i{width:64px;height:54px;border-radius:16px;font-size:16px}
+.node.boss.open i{background:var(--pink);color:#fff}
+.node small{color:var(--star);font-size:15px;letter-spacing:1px;line-height:1.2}
+.node span{font-size:13px;line-height:1.2;text-align:center;font-weight:700;color:var(--muted)}
+
+/* battle */
+.bh{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.bh b{font-family:"Baloo 2",sans-serif;font-size:clamp(22px,3vw,28px);line-height:1.1}
 .game{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:920px){.game{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}#arena{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;background:var(--sky1)}}
-#arena{position:relative;border-radius:22px;overflow:hidden;background:var(--sky2);align-self:start}
+#arena{position:relative;border-radius:22px;overflow:hidden;align-self:start;min-height:200px}
+@media(min-width:920px){.game{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}#arena{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end}}
 #arena svg{display:block;width:100%;height:auto}
-.bars{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;gap:16px;color:#fff;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.45)}
-.bars>div{flex:0 1 220px}
+.bars{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;gap:16px;color:#fff;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.6);z-index:1}
+.bars>div{flex:0 1 230px}
 .bars>div:last-child{text-align:right}
-.bar{height:14px;border-radius:999px;background:rgba(0,0,0,.3);overflow:hidden;margin-top:4px}
+.bar{height:14px;border-radius:999px;background:rgba(0,0,0,.32);overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;width:100%;border-radius:inherit;background:var(--pink);transition:width .4s}
 #mBar{background:var(--yel);margin-left:auto}
-#banner{position:absolute;inset:0;display:grid;place-items:center;background:rgba(7,29,33,.55);padding:16px}
-#banner[hidden]{display:none}
-#banner div{background:var(--panel);border-radius:20px;padding:20px 24px;text-align:center;max-width:340px}
-#banner b{display:block;font-family:"Baloo 2",sans-serif;font-size:30px;line-height:1.1}
-#banner p{margin:6px 0 14px;color:var(--muted)}
-.go{background:var(--pink);color:#fff;padding:0 22px}
+#banner{position:absolute;inset:0;display:grid;place-items:center;background:rgba(7,29,33,.55);padding:16px;z-index:2}
+#banner>div{background:var(--panel);border-radius:20px;padding:20px 24px;text-align:center;max-width:380px}
+#bT{display:block;font-family:"Baloo 2",sans-serif;font-size:30px;line-height:1.1}
+#bS{color:var(--star);font-size:34px;letter-spacing:4px;line-height:1.2}
+#bS:empty{display:none}
+#bP{margin:6px 0 14px;color:var(--muted)}
+#bA{justify-content:center}
 .card{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:clamp(16px,2.4vw,24px);display:flex;flex-direction:column;gap:14px}
 .stats{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-weight:700}
 .stats b{color:var(--ink);font-size:20px}
 #meta{color:var(--muted);font-weight:700}
-#p{font-weight:800;color:var(--pink);min-height:0}
+#p{font-weight:800;color:var(--pink)}
 #p:empty{display:none}
 #q{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(28px,4.4vw,42px);line-height:1.2;overflow-wrap:anywhere}
 #pic:empty{display:none}
@@ -54,124 +96,171 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.72em;line-height:1.05;margin:0 .12em}
 .fr span+span{border-top:3px solid currentColor}
 form{display:flex;gap:10px}
-#ans{flex:1;font:800 24px Nunito,sans-serif;height:56px;padding:0 14px;border:3px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+#ans,#loadCode,#limit{font:800 22px Nunito,sans-serif;height:56px;padding:0 14px;border:3px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+#ans{flex:1}
 form button{padding:0 22px;background:var(--pink);color:#fff;font-size:18px}
 #pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 #pad button{background:var(--bg);color:var(--ink);border:2px solid var(--line);font-size:20px;height:48px}
 #fb{min-height:1.55em;font-weight:800}
 #fb.ok{color:var(--ok)}#fb.bad{color:var(--bad)}
 #fb small{display:block;font-weight:700;color:var(--ink);font-size:16px}
-.row{display:flex;flex-wrap:wrap;gap:10px}
-.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);padding:0 16px}
 #next{background:var(--top);color:#fff;padding:0 20px}
-.set{background:var(--panel);border-block:2px solid var(--line)}
+
+/* story */
+#vStory{background:var(--top);min-height:60vh;display:grid;align-items:center}
+.story{display:grid;gap:20px;grid-template-columns:minmax(0,220px) minmax(0,1fr);align-items:end;max-width:900px;width:100%}
+.por svg{width:100%;height:auto;display:block}
+.bubble{background:var(--panel);border-radius:24px;padding:clamp(18px,3vw,28px);position:relative}
+.bubble b{font-family:"Baloo 2",sans-serif;font-size:24px;color:var(--pink)}
+.bubble p{font-size:clamp(18px,2.4vw,22px);margin:6px 0 16px}
+.dots{color:var(--muted);font-weight:700;font-size:14px}
+@media(max-width:640px){.story{grid-template-columns:minmax(0,1fr)}.por{width:150px}}
+
+/* shop */
+.shop{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.shop{grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr)}}
+.pv{background:var(--top);color:#fff;border-radius:22px;padding:22px;text-align:center;align-self:start}
+.pv>svg{width:min(100%,260px);height:auto}
+.pv p svg{vertical-align:-3px}
+.pv .big{font-size:22px;font-weight:800}
+.ups{display:grid;gap:14px}
+.up{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:18px 20px;display:grid;gap:6px}
+.up h3{margin:0}
+.tier{font-weight:800;font-size:19px}
+.tier span{color:var(--muted);font-weight:700;font-size:15px;margin-left:6px}
+.pips{display:flex;gap:6px}
+.pips i{flex:1;height:10px;border-radius:99px;background:var(--line)}
+.pips i.on{background:var(--pink)}
+.up .go{justify-self:start;margin-top:6px}
+.maxed{color:var(--ok);font-weight:800}
+#shopMsg{min-height:1.5em;font-weight:800;color:var(--ok)}
+
+/* teachers */
 .cols{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:820px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+label{display:block;font-weight:800;margin-bottom:6px}
+#limit{font-size:17px;width:100%;max-width:360px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{padding:0 14px;border-radius:999px;background:var(--bg);color:var(--muted);border:2px dashed var(--line);font-weight:700}
 .chips button[aria-pressed=true]{background:var(--yel);color:#10202a;border:2px solid var(--yel)}
-.note{color:var(--muted);margin:10px 0 0}
+.code{font:800 22px/1.3 ui-monospace,Consolas,monospace;background:var(--bg);border:2px dashed var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;overflow-wrap:anywhere}
+#loadCode{font-size:17px;flex:1;min-width:200px}
 .rep{display:grid;gap:10px}
-.rr{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 5.5em;gap:10px;align-items:center}
+.rr{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4em;gap:10px;align-items:center}
 .rr .t{height:18px;border-radius:999px;background:var(--bg);border:2px solid var(--line);overflow:hidden}
 .rr .t i{display:block;height:100%;background:var(--top)}
 .rr span:last-child{text-align:right;font-weight:800}
-.howto{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));padding:0;margin:0;list-style:none}
+.howto{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));padding:0;margin:0;list-style:none}
 .howto li{background:var(--panel);border-radius:18px;padding:16px;border:2px solid var(--line)}
 .howto b{display:block;font-family:"Baloo 2",sans-serif;font-size:22px;line-height:1.1;margin-bottom:4px}
+
+/* certificate */
+.cert{max-width:780px;margin:0 auto;background:#fffdf5;color:#10202a;border:10px double #d18f00;border-radius:18px;padding:clamp(20px,4vw,44px);text-align:center}
+.cert .k{color:#8a6a10;font-weight:800}
+.cert h2{font-size:clamp(32px,5vw,50px);color:#c3245a}
+.cert input{font:800 30px "Baloo 2",sans-serif;text-align:center;border:0;border-bottom:3px solid #10202a;background:transparent;color:#10202a;width:min(100%,460px);margin:8px 0 12px}
+.cert .gems{justify-content:center;margin:12px 0}
+.center{justify-content:center;margin-top:18px}
 footer{color:var(--muted);font-size:14px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{header,nav,footer,.noprint{display:none!important}body{background:#fff}.cert{border-color:#d18f00}}
 </style>
 </head>
 <body>
 <header class="band">
   <div class="wrap">
     <h1>Math Quest</h1>
-    <div class="seg" id="grades" role="group" aria-label="Grade level"></div>
+    <div class="hr"><span class="coin" id="coins" aria-label="Coins"></span><div class="seg" id="grades" role="group" aria-label="Grade level"></div></div>
   </div>
 </header>
+<nav class="band tabs" aria-label="Game sections"><div class="wrap" id="nav"></div></nav>
 
-<main class="band">
-  <div class="wrap game">
-    <div id="arena">
-      <div class="bars">
-        <div><span>Bolt the robot</span><div class="bar"><i id="hpBar"></i></div></div>
-        <div><span id="mName">Monster</span><div class="bar"><i id="mBar"></i></div></div>
+<main>
+<section id="vMap" class="band"></section>
+
+<section id="vBattle" class="band" hidden>
+  <div class="wrap">
+    <div class="bh"><b id="bTitle"></b><button type="button" class="ghost" data-act="leave">Leave battle</button></div>
+    <div class="game">
+      <div id="arena">
+        <div class="bars">
+          <div><span>Bolt</span><div class="bar"><i id="hpBar"></i></div></div>
+          <div><span id="mName">Monster</span><div class="bar"><i id="mBar"></i></div></div>
+        </div>
+        <div id="arenaSvg"></div>
+        <div id="banner" hidden><div><span id="bT"></span><div id="bS"></div><p id="bP"></p><div class="row" id="bA"></div></div></div>
       </div>
-      <svg viewBox="0 0 800 360" role="img" aria-label="Your robot faces a monster in the arena">
-        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient></defs>
-        <rect width="800" height="360" fill="url(#sky)"/>
-        <circle cx="400" cy="92" r="40" fill="#fff3b0"/>
-        <g fill="#fff" opacity=".75"><ellipse cx="130" cy="90" rx="58" ry="16"/><ellipse cx="160" cy="78" rx="34" ry="18"/><ellipse cx="640" cy="120" rx="64" ry="15"/><ellipse cx="610" cy="108" rx="32" ry="16"/></g>
-        <path d="M0 228 Q120 150 240 205 T480 196 T800 186 V360 H0Z" fill="var(--hill1)"/>
-        <path d="M0 262 Q160 212 320 250 T640 238 T800 246 V360 H0Z" fill="var(--hill2)"/>
-        <rect y="276" width="800" height="84" fill="var(--sand)"/>
-        <path d="M0 276 Q400 262 800 276 V284 Q400 270 0 284Z" fill="var(--sand2)"/>
-        <ellipse cx="200" cy="296" rx="100" ry="18" fill="var(--sand2)"/>
-        <ellipse cx="600" cy="296" rx="110" ry="18" fill="var(--sand2)"/>
-        <g transform="translate(200 292)"><g id="heroIn">
-          <ellipse cy="4" rx="62" ry="10" fill="#000" opacity=".18"/>
-          <rect x="-30" y="-42" width="18" height="44" rx="8" fill="#56676f"/><rect x="12" y="-42" width="18" height="44" rx="8" fill="#56676f"/>
-          <path d="M-42 -96 Q-64 -80 -60 -54" stroke="#e4eaec" stroke-width="12" fill="none" stroke-linecap="round"/>
-          <rect x="-46" y="-120" width="92" height="86" rx="24" fill="#ff3d7f"/>
-          <path d="M24 -118 Q46 -114 46 -96 V-58 Q46 -36 22 -34 Q36 -72 24 -118Z" fill="#000" opacity=".15"/>
-          <path d="M-34 -104 Q-30 -114 -18 -114" stroke="#fff" stroke-opacity=".55" stroke-width="5" fill="none" stroke-linecap="round"/>
-          <circle cx="0" cy="-78" r="14" fill="#ffd25a"/><circle cx="-4" cy="-82" r="5" fill="#fff" opacity=".7"/>
-          <path d="M42 -98 Q72 -102 80 -126" stroke="#e4eaec" stroke-width="12" fill="none" stroke-linecap="round"/>
-          <path d="M84 -148 L88 -138 L99 -137 L91 -130 L93 -119 L84 -125 L75 -119 L77 -130 L69 -137 L80 -138Z" fill="#ffd25a" stroke="#c98d00" stroke-width="2"/>
-          <line x1="0" y1="-190" x2="0" y2="-212" stroke="#10202a" stroke-width="4"/><circle cx="0" cy="-216" r="8" fill="#ffd25a"/>
-          <rect x="-42" y="-192" width="84" height="68" rx="24" fill="#f4f7f8"/>
-          <path d="M20 -190 Q42 -188 42 -168 V-146 Q42 -126 22 -124 Q34 -158 20 -190Z" fill="#000" opacity=".1"/>
-          <rect x="-30" y="-176" width="64" height="32" rx="14" fill="#10202a"/>
-          <circle cx="-6" cy="-160" r="7" fill="#5ff3ff"/><circle cx="20" cy="-160" r="7" fill="#5ff3ff"/>
-        </g></g>
-        <g transform="translate(600 292)"><g id="monIn"></g></g>
-        <circle id="bolt" r="12" fill="#ffd25a" stroke="#fff" stroke-width="4" opacity="0"/>
-      </svg>
-      <div id="banner" hidden><div><b id="bT"></b><p id="bP"></p><button class="go" id="bB"></button></div></div>
+      <section class="card" aria-live="polite">
+        <div class="stats"><span>Coins earned <b id="sc">0</b></span><span>Streak <b id="st">0</b></span><span>Correct <b id="lv">0 of 0</b></span></div>
+        <div id="meta"></div>
+        <div id="p"></div>
+        <div id="q"></div>
+        <div id="pic"></div>
+        <form id="f" autocomplete="off"><input id="ans" aria-label="Your answer" placeholder="Your answer" inputmode="text" spellcheck="false"><button type="submit">Check</button></form>
+        <div id="pad"></div>
+        <div id="fb"></div>
+        <div class="row"><button type="button" class="ghost" id="hint">Hint</button><button type="button" class="ghost" id="skip">Skip</button><button type="button" id="next" hidden>Next question</button></div>
+      </section>
     </div>
-
-    <section class="card" aria-live="polite">
-      <div class="stats"><span>Score <b id="sc">0</b></span><span>Streak <b id="st">0</b></span><span>Level <b id="lv">1</b></span><span>Best <b id="bs">0</b></span></div>
-      <div id="meta"></div>
-      <div id="p"></div>
-      <div id="q"></div>
-      <div id="pic"></div>
-      <form id="f" autocomplete="off"><input id="ans" aria-label="Your answer" placeholder="Your answer" inputmode="text" spellcheck="false"><button type="submit">Check</button></form>
-      <div id="pad"></div>
-      <div id="fb"></div>
-      <div class="row"><button type="button" class="ghost" id="hint">Hint</button><button type="button" class="ghost" id="skip">Skip</button><button type="button" id="next" hidden>Next question</button></div>
-    </section>
   </div>
-</main>
+</section>
 
-<section class="band set">
+<section id="vStory" class="band" hidden></section>
+
+<section id="vShop" class="band" hidden></section>
+
+<section id="vTeach" class="band" hidden>
   <div class="wrap cols">
     <div>
-      <h2>Practice topics</h2>
+      <h2>Class settings</h2>
+      <label for="limit">New adventure stages per day</label>
+      <select id="limit"><option value="1">1 per day</option><option value="2">2 per day (about a month)</option><option value="3">3 per day</option><option value="0">No limit</option></select>
+      <p class="note">Replaying stages and free practice are never limited.</p>
+      <h3>Free practice topics</h3>
       <div class="chips" id="chips"></div>
-      <p class="note">Tap a topic to turn it on or off. Problems get harder every two levels.</p>
+      <p class="note">Tap a topic to turn it on or off for Free practice.</p>
+      <h3>Save code</h3>
+      <p>Write this down to keep playing on another device.</p>
+      <div class="code" id="code"></div>
+      <div class="row"><button type="button" class="ghost" id="copyCode">Copy code</button></div>
+      <div class="row" style="margin-top:12px"><input id="loadCode" aria-label="Save code to load" placeholder="Type a save code" autocomplete="off" spellcheck="false"><button type="button" class="go" id="load">Load</button></div>
+      <p class="note" id="codeMsg"></p>
     </div>
     <div>
       <h2>Progress report</h2>
       <div class="rep" id="rep"></div>
-      <div class="row" style="margin-top:14px"><button type="button" class="go" id="copy">Copy report</button><button type="button" class="ghost" id="reset">Clear progress</button></div>
+      <div class="row" style="margin-top:14px"><button type="button" class="go" id="copy">Copy report</button><button type="button" class="ghost" id="reset">Clear report</button></div>
       <p class="note" id="copied">Progress is saved in this browser only. No names or emails are collected.</p>
+      <h3>Start over</h3>
+      <button type="button" class="ghost" id="wipe">Reset adventure</button>
+      <p class="note" id="wipeMsg">Erases stars, coins and upgrades on this device.</p>
     </div>
   </div>
-</section>
-
-<section class="band">
-  <div class="wrap">
-    <h2>For teachers</h2>
+  <div class="wrap" style="margin-top:32px">
+    <h2>How Math Quest works</h2>
     <ul class="howto">
-      <li><b>Pick a level</b>Choose a grade band at the top: Grade 2, Grades 3–5, Grades 6–8 or High school.</li>
-      <li><b>Choose topics</b>Turn on only what your class is learning this week. Every question is new each time.</li>
-      <li><b>Let them play</b>Correct answers zap the monster. Wrong answers show the right answer and a hint.</li>
-      <li><b>Check progress</b>Copy the report at the end of class to see accuracy for each topic.</li>
+      <li><b>5 worlds, 35 stages</b>Each stage practises one topic at the chosen grade level. Each world's boss mixes all of that world's topics.</li>
+      <li><b>Stars mean mastery</b>3 stars for 90% correct, 2 stars for 70%. A boss opens only after 12 stars in its world, so guessing doesn't get far.</li>
+      <li><b>About a month</b>At 2 new stages a day the adventure takes at least 18 play days. Replays and free practice are open any time.</li>
+      <li><b>Coins and upgrades</b>Correct answers and cleared stages earn coins. The Workshop turns them into weapon, armor and energy upgrades.</li>
     </ul>
   </div>
 </section>
+
+<section id="vCert" class="band" hidden>
+  <div class="cert">
+    <p class="k">Certificate of achievement</p>
+    <h2>Math Hero of Numeria</h2>
+    <p>This certifies that</p>
+    <input id="certName" aria-label="Your name for the certificate" placeholder="Type your name" autocomplete="off">
+    <p>recovered all five Number Crystals and defeated the Muddle King at the <b id="cBand"></b> level, earning <b id="cStars"></b> stars.</p>
+    <div class="gems" id="cGems"></div>
+    <p id="cDate"></p>
+  </div>
+  <div class="row center noprint"><button type="button" class="go" id="print">Print certificate</button><button type="button" class="ghost" data-act="nav:map">Back to map</button></div>
+  <p class="note noprint" style="text-align:center">Your name stays on this device only.</p>
+</section>
+</main>
 <footer class="band"><div class="wrap">Answers can be typed as whole numbers, decimals, fractions like 3/4, negatives like −5, or times like 3:45.</div></footer>
 
 <script>
@@ -188,8 +277,9 @@ const co=(a,v)=>a===1?v:a===-1?'−'+v:M(a)+v;
 const add=(s,a,v='')=>!a?s:!s?(v?co(a,v):M(a)):s+(a<0?' − ':' + ')+(v&&Math.abs(a)===1?'':Math.abs(a))+v;
 const lin=(a,b)=>add(add('',a,'x'),b)||'0';
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let uid=0;
 
-/* ---------- pictures ---------- */
+/* ---------- question pictures ---------- */
 const clock=(h,m)=>{const rad=a=>a*Math.PI/180,X=(a,r)=>(80+r*Math.sin(rad(a))).toFixed(1),Y=(a,r)=>(80-r*Math.cos(rad(a))).toFixed(1);
  let s='';for(let i=0;i<60;i++){const a=i*6,r=i%5?69:64;s+=`<line x1="${X(a,r)}" y1="${Y(a,r)}" x2="${X(a,73)}" y2="${Y(a,73)}" stroke="#10202a" stroke-width="${i%5?1:2.5}"/>`}
  for(let i=1;i<=12;i++)s+=`<text x="${X(i*30,54)}" y="${(+Y(i*30,54)+6).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="800" fill="#10202a">${i}</text>`;
@@ -202,7 +292,7 @@ const rect=(w,h)=>{const k=Math.min(170/w,100/h),W=w*k,H=h*k;return `<svg viewBo
 const tri=(a,b,c,th)=>`<svg viewBox="0 0 260 172" width="260" role="img" aria-label="Right triangle"><path d="M30 140 H210 V30 Z" fill="var(--sky1)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M196 140 V126 H210" fill="none" stroke="currentColor" stroke-width="2"/>${th?'<path d="M64 140 A34 34 0 0 0 59 122" fill="none" stroke="#ff3d7f" stroke-width="3"/><text x="72" y="134" font-size="17" font-weight="800" fill="#ff3d7f">θ</text>':''}<text x="120" y="164" text-anchor="middle" font-size="18" font-weight="800" fill="currentColor">${a}</text><text x="220" y="92" font-size="18" font-weight="800" fill="currentColor">${b}</text><text x="110" y="76" text-anchor="end" font-size="18" font-weight="800" fill="currentColor">${c}</text></svg>`;
 const TRI=[[3,4,5],[5,12,13],[8,15,17],[7,24,25]];
 
-/* ---------- problem generators: g(d) where d = difficulty 1..3 ---------- */
+/* ---------- problem generators: g(d), d = difficulty 1..3 ---------- */
 const BANDS=[
 {id:'g2',name:'Grade 2',topics:[
  {id:'add',name:'Adding',g:d=>{const h=[20,50,99][d-1],a=R(1,h),b=R(1,Math.max(1,Math.min(h,100-a)));return{q:`${a} + ${b} = ?`,a:a+b,hint:'Add the ones first, then the tens.'}}},
@@ -246,79 +336,229 @@ const pnum=raw=>{let s=String(raw).trim().toLowerCase().replace(/[−–—]/g,'
  return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
 const ptime=raw=>{const s=String(raw).trim().toLowerCase(),m=s.match(/^(\d{1,2})\s*[:.]\s*(\d{2})/)||s.match(/^(\d{1,2})\s*(?:o'?clock)?$/);return m?(+m[1])*60+(m[2]?+m[2]:0):NaN};
 
-/* ---------- monsters ---------- */
-const MONS=[['Glorp','#8a5cf6',2],['Fizzbit','#ff8a1f',1],['Snarlow','#2f7de1',3],['Mumblefang','#d9483b',2],['Quibble','#1fa39a',1],['Zorch','#d99a00',3],['Blotch','#c2338a',2],['Grumbleweed','#4a6cf0',1]];
+/* ---------- art ---------- */
 const shade=(h,f)=>{const n=parseInt(h.slice(1),16),m=v=>Math.round(f<0?v*(1+f):v+(255-v)*f);return`rgb(${m(n>>16)},${m(n>>8&255)},${m(n&255)})`};
-const monSvg=i=>{const[,c,e]=MONS[i%MONS.length],E=e===1?[[0,-100,24]]:e===2?[[-26,-98,17],[26,-101,17]]:[[-36,-90,13],[0,-112,15],[34,-90,13]];
- return `<defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(c,.28)}"/><stop offset="1" stop-color="${shade(c,-.28)}"/></linearGradient></defs>
+const star=(cx,cy,r,f,x='')=>{let p='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,q=i%2?r*.45:r;p+=(i?'L':'M')+(cx+q*Math.cos(a)).toFixed(1)+' '+(cy+q*Math.sin(a)).toFixed(1)}return`<path d="${p}Z" fill="${f}" ${x}/>`};
+const gem=(c,got)=>`<svg viewBox="0 0 30 36" width="28" height="34" aria-hidden="true"><path d="M15 2 L28 14 L15 34 L2 14Z" fill="${got?c:'none'}" stroke="${got?shade(c,-.35):'currentColor'}" stroke-opacity="${got?1:.35}" stroke-width="2.5" stroke-linejoin="round"/>${got?'<path d="M15 2 L28 14 L15 14Z" fill="#fff" opacity=".45"/>':''}</svg>`;
+const coinIcon='<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#ffd25a" stroke="#c98d00" stroke-width="2"/><circle cx="10" cy="10" r="4.5" fill="none" stroke="#c98d00" stroke-width="1.5"/></svg>';
+
+const WORLDS=[
+ {name:'Glimmer Meadow',crystal:'Meadow Crystal',gem:'#3fcf86',blurb:'Rolling hills where the flowers have forgotten how to count.',
+  pal:{sky1:'#d8f7ff',sky2:'#86d9f0',hill1:'#b5e6a4',hill2:'#79cc70',g1:'#8fd468',g2:'#62b84c',sun:'#fff3b0'},
+  back:'<rect x="50" y="196" width="14" height="74" rx="4" fill="#8a5a3c"/><circle cx="57" cy="186" r="36" fill="#4fae46"/><circle cx="44" cy="174" r="15" fill="#9ee07a" opacity=".7"/><rect x="736" y="190" width="14" height="80" rx="4" fill="#8a5a3c"/><circle cx="743" cy="180" r="40" fill="#4fae46"/><circle cx="728" cy="166" r="16" fill="#9ee07a" opacity=".7"/>',
+  front:[60,330,400,470,745].map(x=>`<line x1="${x}" y1="338" x2="${x}" y2="322" stroke="#3f8f3a" stroke-width="3"/><circle cx="${x}" cy="318" r="7" fill="#ff3d7f"/><circle cx="${x}" cy="318" r="3" fill="#ffd25a"/>`).join(''),
+  mons:[['Glorp','#8a5cf6',2],['Fizzbit','#ff8a1f',1],['Snarlow','#2f7de1',3]],boss:['Thornback','#3f8f3a',2]},
+ {name:'Dune Desert',crystal:'Desert Crystal',gem:'#ffaa2e',blurb:'Hot sand, tall pyramids and a crystal buried somewhere below.',
+  pal:{sky1:'#fff0cf',sky2:'#ffbe73',hill1:'#f6cf8a',hill2:'#eaa95a',g1:'#ffd25a',g2:'#efb236',sun:'#fff7d6'},
+  back:'<path d="M310 266 L400 186 L490 266Z" fill="#e6a350"/><path d="M400 186 L490 266 L430 266Z" fill="#000" opacity=".12"/><g fill="#3f8f5a"><rect x="52" y="214" width="16" height="58" rx="8"/><rect x="36" y="228" width="10" height="24" rx="5"/><rect x="40" y="244" width="16" height="8" rx="4"/><rect x="742" y="206" width="18" height="66" rx="9"/><rect x="764" y="222" width="10" height="26" rx="5"/><rect x="756" y="240" width="16" height="8" rx="4"/></g>',front:'',
+  mons:[['Dustmop','#c0703a',1],['Quibble','#1fa39a',2],['Sandsnout','#d94f3b',3]],boss:['Scorchjaw','#e0661f',1]},
+ {name:'Frostbite Caves',crystal:'Ice Crystal',gem:'#6cc8ff',blurb:'Icy tunnels where every number is frozen in place.',
+  pal:{sky1:'#eef8ff',sky2:'#a9d8f6',hill1:'#dbeefb',hill2:'#b9dcf3',g1:'#f5fbff',g2:'#cfe5f4',sun:'#ffffff'},
+  back:'<g fill="#ffffff" stroke="#8cc6ef" stroke-width="3" stroke-linejoin="round"><path d="M14 272 L44 178 L74 272Z"/><path d="M58 272 L88 210 L118 272Z"/><path d="M688 272 L722 168 L756 272Z"/><path d="M740 272 L770 212 L798 272Z"/><path d="M370 272 L400 222 L430 272Z"/></g>',front:'',
+  mons:[['Frostnib','#3b8fd9',2],['Brrnard','#6b7fd8',1],['Slushy','#2bb3c9',3]],boss:['Queen Glacia','#5b6ee8',1]},
+ {name:'Sky Islands',crystal:'Sky Crystal',gem:'#ff6fae',blurb:'Floating islands above the clouds, joined by wobbly bridges.',
+  pal:{sky1:'#ffe3ef',sky2:'#ffa8c9',hill1:'#fff6fa',hill2:'#ffe1ee',g1:'#b994ff',g2:'#8f66e8',sun:'#fff3b0'},
+  back:'<ellipse cx="110" cy="150" rx="70" ry="16" fill="#b994ff"/><path d="M42 152 Q110 222 178 152Z" fill="#8f66e8"/><rect x="93" y="118" width="6" height="22" fill="#8a5a3c"/><circle cx="96" cy="116" r="18" fill="#ff8ad0"/><ellipse cx="700" cy="120" rx="54" ry="13" fill="#b994ff"/><path d="M648 122 Q700 178 752 122Z" fill="#8f66e8"/><path d="M178 150 Q400 196 646 122" stroke="#8a5a3c" stroke-width="3" fill="none" stroke-dasharray="8 6"/>',front:'',
+  mons:[['Puffle','#e0408a',1],['Zorch','#d99a00',3],['Gustav','#2f9fd9',2]],boss:['Stormwing','#4a4fd0',2]},
+ {name:'Muddle Castle',crystal:'Castle Crystal',gem:'#a26bff',night:1,blurb:'The Muddle King waits in his tower with the last crystal.',
+  pal:{sky1:'#2b1d40',sky2:'#5c2b4d',hill1:'#3e2853',hill2:'#2d1d3e',g1:'#55445e',g2:'#3a2d43',sun:'#f3ecff',sx:640,sy:70},
+  back:[[60,40],[150,70],[250,30],[560,50],[720,110],[760,30],[480,20],[110,120]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5" fill="#fff"/>`).join('')+'<g fill="#1f1430"><rect x="330" y="176" width="140" height="98"/><rect x="306" y="140" width="40" height="134"/><rect x="454" y="140" width="40" height="134"/><rect x="384" y="112" width="32" height="70"/><path d="M300 140 L326 104 L352 140Z M448 140 L474 104 L500 140Z M378 112 L400 76 L422 112Z"/></g><g fill="#ffd25a"><rect x="320" y="168" width="12" height="18" rx="6"/><rect x="468" y="168" width="12" height="18" rx="6"/><rect x="394" y="132" width="12" height="18" rx="6"/></g><path d="M386 244 Q400 226 414 244 V274 H386Z" fill="#0d0816"/>',front:'',
+  mons:[['Blotch','#c2338a',2],['Grumbleweed','#4a6cf0',1],['Mumblefang','#d9483b',3]],boss:['The Muddle King','#7b3fd6',1,1]}];
+const FREE={name:'Practice arena',pal:{sky1:'#c9f6f9',sky2:'#5fd3df',hill1:'#a6e6e8',hill2:'#77d3cc',g1:'#ffd25a',g2:'#f0b432',sun:'#fff3b0'},back:'',front:'',mons:WORLDS.flatMap(w=>w.mons)};
+
+const scene=(w,vb,inner='',cls='',par='xMidYMid slice')=>{const p=w.pal,id='s'+(++uid);return `<svg class="${cls}" viewBox="${vb}" preserveAspectRatio="${par}" role="img" aria-label="${w.name}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sky1}"/><stop offset="1" stop-color="${p.sky2}"/></linearGradient></defs><rect y="-200" width="800" height="760" fill="url(#${id})"/><circle cx="${p.sx||400}" cy="${p.sy||92}" r="40" fill="${p.sun}"/><g fill="#fff" opacity="${w.night?.12:.75}"><ellipse cx="130" cy="90" rx="58" ry="16"/><ellipse cx="160" cy="78" rx="34" ry="18"/><ellipse cx="620" cy="150" rx="64" ry="15"/><ellipse cx="590" cy="138" rx="32" ry="16"/></g><path d="M0 228 Q120 150 240 205 T480 196 T800 186 V560 H0Z" fill="${p.hill1}"/><path d="M0 262 Q160 212 320 250 T640 238 T800 246 V560 H0Z" fill="${p.hill2}"/>${w.back}<rect y="276" width="800" height="284" fill="${p.g1}"/><path d="M0 276 Q400 262 800 276 V284 Q400 270 0 284Z" fill="${p.g2}"/>${w.front}${inner}</svg>`};
+
+/* gear */
+const GEAR={
+ w:{title:'Weapon',stat:l=>`${12+4*l} damage per hit`,tiers:['Spark wand','Zap blaster','Thunder rod','Star lance','Comet staff','Nova staff']},
+ a:{title:'Armor',stat:l=>`Blocks ${4*l} damage`,tiers:['Tin shell','Copper plates','Iron plates','Steel shell','Crystal armor','Starforged armor']},
+ c:{title:'Energy core',stat:l=>`${100+20*l} energy`,tiers:['AA battery','Turbo cell','Fusion core','Star core','Nova core','Infinity core']}};
+const COST=[40,90,160,260,400];
+const ARMC=['#ff3d7f','#d9823b','#8a99a3','#3f6ee0','#36bcd6','#f2b51f'],CORC=['#ffd25a','#9cf27a','#5ff3ff','#ff8ad0','#ffffff','#ffb13d'],WPC=['#ffd25a','#5ff3ff','#ffe14d','#ffffff','#ff8a1f','#ff5fa8'];
+const tip=l=>{const c=WPC[l],x=92,y=-166;
+ if(l===0)return star(x,y,12,c,'stroke="#c98d00" stroke-width="2"');
+ if(l===1)return`<circle cx="${x}" cy="${y}" r="11" fill="${c}" stroke="#fff" stroke-width="3"/>`;
+ if(l===2)return`<path d="M${x-2} ${y-20} L${x+10} ${y-2} L${x+1} ${y} L${x+6} ${y+18} L${x-9} ${y-3} L${x} ${y-5}Z" fill="${c}" stroke="#c98d00" stroke-width="2" stroke-linejoin="round"/>`;
+ if(l===3)return star(x,y,18,c,'stroke="#8cc6ef" stroke-width="3"');
+ if(l===4)return`<path d="M${x-28} ${y+20} Q${x-10} ${y+6} ${x} ${y}" stroke="#ffd25a" stroke-width="9" fill="none" stroke-linecap="round" opacity=".85"/><circle cx="${x}" cy="${y}" r="13" fill="${c}" stroke="#fff" stroke-width="3"/>`;
+ return`<g stroke="${c}" stroke-width="4" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return`<line x1="${(x+19*Math.cos(r)).toFixed(1)}" y1="${(y+19*Math.sin(r)).toFixed(1)}" x2="${(x+27*Math.cos(r)).toFixed(1)}" y2="${(y+27*Math.sin(r)).toFixed(1)}"/>`}).join('')}</g><circle cx="${x}" cy="${y}" r="14" fill="${c}" stroke="#fff" stroke-width="3"/>`};
+const heroSvg=u=>{const ac=ARMC[u.a],cc=CORC[u.c];return `<ellipse cy="4" rx="62" ry="10" fill="#000" opacity=".18"/>
+<rect x="-30" y="-42" width="18" height="44" rx="8" fill="#56676f"/><rect x="12" y="-42" width="18" height="44" rx="8" fill="#56676f"/>
+<path d="M-42 -96 Q-64 -80 -60 -54" stroke="#e4eaec" stroke-width="12" fill="none" stroke-linecap="round"/>
+<rect x="-46" y="-120" width="92" height="86" rx="24" fill="${ac}"/>
+<path d="M24 -118 Q46 -114 46 -96 V-58 Q46 -36 22 -34 Q36 -72 24 -118Z" fill="#000" opacity=".15"/>
+<path d="M-34 -104 Q-30 -114 -18 -114" stroke="#fff" stroke-opacity=".55" stroke-width="5" fill="none" stroke-linecap="round"/>
+${u.a>=1?`<rect x="-32" y="-56" width="64" height="8" rx="4" fill="${shade(ac,-.25)}"/>`:''}
+${u.a>=2?`<ellipse cx="-44" cy="-112" rx="17" ry="11" fill="${shade(ac,-.15)}"/><ellipse cx="44" cy="-112" rx="17" ry="11" fill="${shade(ac,-.3)}"/>`:''}
+<circle cx="0" cy="-82" r="${12+u.c}" fill="${cc}" stroke="${shade(ac,-.35)}" stroke-width="3"/><circle cx="-4" cy="-86" r="4" fill="#fff" opacity=".8"/>
+<line x1="66" y1="-92" x2="92" y2="-160" stroke="#56676f" stroke-width="6" stroke-linecap="round"/>
+<path d="M42 -98 Q66 -100 76 -118" stroke="#e4eaec" stroke-width="12" fill="none" stroke-linecap="round"/>
+${tip(u.w)}
+<line x1="0" y1="-190" x2="0" y2="-212" stroke="#10202a" stroke-width="4"/><circle cx="0" cy="-216" r="8" fill="${cc}"/>
+<rect x="-42" y="-192" width="84" height="68" rx="24" fill="#f4f7f8"/>
+${u.a>=4?`<path d="M-30 -190 Q0 -214 30 -190Z" fill="${ac}"/>`:''}
+<path d="M20 -190 Q42 -188 42 -168 V-146 Q42 -126 22 -124 Q34 -158 20 -190Z" fill="#000" opacity=".1"/>
+<rect x="-30" y="-176" width="64" height="32" rx="14" fill="#10202a"/>
+<circle cx="-6" cy="-160" r="7" fill="#5ff3ff"/><circle cx="20" cy="-160" r="7" fill="#5ff3ff"/>`};
+const monSvg=(c,e,boss,king)=>{const E=e===1?[[0,-100,24]]:e===2?[[-26,-98,17],[26,-101,17]]:[[-36,-90,13],[0,-112,15],[34,-90,13]],id='m'+(++uid);
+ return `<g transform="scale(${boss?1.22:1})"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(c,.28)}"/><stop offset="1" stop-color="${shade(c,-.28)}"/></linearGradient></defs>
  <ellipse cy="4" rx="92" ry="12" fill="#000" opacity=".18"/>
  <ellipse cx="-42" cy="-6" rx="24" ry="13" fill="${shade(c,-.4)}"/><ellipse cx="42" cy="-6" rx="24" ry="13" fill="${shade(c,-.4)}"/>
- <path d="M-46 -138 Q-74 -180 -44 -194 Q-50 -166 -26 -148Z" fill="${shade(c,.55)}"/><path d="M46 -138 Q74 -180 44 -194 Q50 -166 26 -148Z" fill="${shade(c,.4)}"/>
- <path d="M-86 -12 C-102 -84 -66 -160 0 -160 C66 -160 102 -84 86 -12 Q0 8 -86 -12Z" fill="url(#mg)"/>
+ ${king?'':`<path d="M-46 -138 Q-74 -180 -44 -194 Q-50 -166 -26 -148Z" fill="${shade(c,.55)}"/><path d="M46 -138 Q74 -180 44 -194 Q50 -166 26 -148Z" fill="${shade(c,.4)}"/>`}
+ <path d="M-86 -12 C-102 -84 -66 -160 0 -160 C66 -160 102 -84 86 -12 Q0 8 -86 -12Z" fill="url(#${id})"/>
  <path d="M38 -152 C84 -126 100 -72 86 -12 Q62 -2 40 -2 C74 -54 72 -114 38 -152Z" fill="#000" opacity=".13"/>
  <path d="M-62 -122 C-48 -142 -28 -152 -6 -154" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="7" stroke-linecap="round"/>
  <ellipse cy="-44" rx="48" ry="32" fill="${shade(c,.4)}" opacity=".75"/>
  ${E.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x-r*.38}" cy="${y+r*.1}" r="${r*.52}" fill="#10202a"/><circle cx="${x-r*.5}" cy="${y-r*.1}" r="${r*.16}" fill="#fff"/>`).join('')}
- <path d="M-38 -64 Q0 -30 38 -64 Q0 -50 -38 -64Z" fill="#3a0f1f"/><path d="M-24 -58 L-17 -46 L-10 -55Z M10 -55 L17 -46 L24 -58Z" fill="#fff"/>`};
+ <path d="M-38 -64 Q0 -30 38 -64 Q0 -50 -38 -64Z" fill="#3a0f1f"/><path d="M-24 -58 L-17 -46 L-10 -55Z M10 -55 L17 -46 L24 -58Z" fill="#fff"/>
+ ${king?'<path d="M-44 -150 L-48 -200 L-22 -174 L0 -208 L22 -174 L48 -200 L44 -150Z" fill="#ffd25a" stroke="#c98d00" stroke-width="3" stroke-linejoin="round"/><circle cx="0" cy="-180" r="7" fill="#ff3d7f"/><circle cx="-30" cy="-166" r="5" fill="#5ff3ff"/><circle cx="30" cy="-166" r="5" fill="#5ff3ff"/>':''}</g>`};
+const owl=()=>`<svg viewBox="0 0 200 210" role="img" aria-label="Professor Pi the owl"><ellipse cx="100" cy="200" rx="64" ry="8" fill="#000" opacity=".18"/><ellipse cx="44" cy="130" rx="20" ry="46" fill="#6e4329"/><ellipse cx="156" cy="130" rx="20" ry="46" fill="#5c371f"/><path d="M50 192 C38 120 58 52 100 52 C142 52 162 120 150 192Z" fill="#8a5a3c"/><path d="M122 60 C152 82 162 136 150 192 L132 192 C148 136 142 92 122 60Z" fill="#000" opacity=".12"/><path d="M62 68 L54 32 L84 58Z M138 68 L146 32 L116 58Z" fill="#6e4329"/><ellipse cx="100" cy="146" rx="34" ry="40" fill="#f3d9b1"/><text x="100" y="164" text-anchor="middle" font-size="40" font-weight="800" fill="#8a5a3c" font-family="Georgia,serif">π</text><circle cx="78" cy="94" r="19" fill="#fff"/><circle cx="122" cy="94" r="19" fill="#fff"/><circle cx="82" cy="96" r="9" fill="#10202a"/><circle cx="118" cy="96" r="9" fill="#10202a"/><circle cx="85" cy="93" r="3" fill="#fff"/><circle cx="121" cy="93" r="3" fill="#fff"/><g fill="none" stroke="#10202a" stroke-width="4"><circle cx="78" cy="94" r="22"/><circle cx="122" cy="94" r="22"/><path d="M96 92 Q100 88 104 92"/></g><path d="M93 112 L107 112 L100 126Z" fill="#ff8a1f"/><path d="M84 192 l-6 10 M92 192 l0 11 M108 192 l0 11 M116 192 l6 10" stroke="#ff8a1f" stroke-width="5" stroke-linecap="round"/></svg>`;
+
+/* ---------- story ---------- */
+const SC={
+ intro:[['pi',"Bolt! Wake up! The Muddle King has stolen the five Number Crystals of Numeria."],['pi',"Without them, sums stop adding up, clocks run backwards and bridges forget how long they are."],['bolt',"Then I will get them back. Every problem I solve powers up my zapper!"],['pi',"His monsters guard every land. Earn stars to reach each boss, and bring your coins to my Workshop for upgrades."],['bolt',"Glimmer Meadow first. Let's go!"]],
+ w0:[['pi',"The Meadow Crystal! Listen: the flowers are counting again."],['bolt',"One down, four to go."],['pi',"The next crystal is buried somewhere in the Dune Desert. Pack some extra coolant."]],
+ w1:[['bolt',"Got it! The Desert Crystal is still warm from the sand."],['pi',"Well done. But the Muddle King has frozen the third crystal deep in the Frostbite Caves."],['bolt',"Good thing robots don't get cold."]],
+ w2:[['pi',"The Ice Crystal! The caves are already starting to thaw."],['king',"So, a little tin can is collecting my crystals. How annoying."],['king',"Come up to the Sky Islands, robot. My Stormwing will blow you right off the map."],['bolt',"I have solved every problem so far. I will solve this one too."]],
+ w3:[['bolt',"Four crystals! Only one left."],['king',"Enough! Come to Muddle Castle and face me yourself."],['pi',"This is it, Bolt. Visit the Workshop and upgrade your gear before the final battle."]],
+ end:[['king',"No! My beautiful muddle! My numbers were so nicely scrambled!"],['bolt',"Numbers work best when they make sense."],['pi',"All five crystals are home. Numeria adds up again!"],['pi',"You did it, Math Hero. Your certificate is ready."]]};
+const PORT={pi:['Professor Pi',owl],bolt:['Bolt',()=>`<svg viewBox="-110 -236 220 250" role="img" aria-label="Bolt the robot">${heroSvg(S.up)}</svg>`],king:['The Muddle King',()=>`<svg viewBox="-140 -270 280 290" role="img" aria-label="The Muddle King">${monSvg('#7b3fd6',1,1,1)}</svg>`]};
 
 /* ---------- state ---------- */
-const S={band:'g2',off:{},level:1,hp:100,mhp:100,score:0,streak:0,best:0,stats:{},cur:null,banner:null};
+const S={band:'g2',view:'map',coins:0,up:{w:0,a:0,c:0},stars:Array(35).fill(0),seen:[],day:'',dayN:0,limit:2,off:{},stats:{},flv:1,name:'',b:null,scene:null};
 const band=()=>BANDS.find(b=>b.id===S.band)||BANDS[0];
-const mmax=()=>Math.min(300,100+(S.level-1)*20);
-const diff=()=>Math.min(3,1+Math.floor((S.level-1)/2));
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const dayN=()=>S.day===today()?S.dayN:0;
+const maxHp=()=>100+20*S.up.c,dmg=()=>12+4*S.up.w;
+const cleared=i=>S.stars[i]>0;
+const wStars=wi=>S.stars.slice(wi*7,wi*7+6).reduce((a,b)=>a+b,0);
+const unlocked=i=>{const wi=Math.floor(i/7),k=i%7;if(k===0)return wi===0||cleared(wi*7-1);if(k===6)return cleared(wi*7+5)&&wStars(wi)>=12;return cleared(i-1)};
+const blocked=i=>!cleared(i)&&S.limit>0&&dayN()>=S.limit;
+const nodeTopic=i=>{const T=band().topics,wi=Math.floor(i/7);return T[(wi*6+i%7)%T.length]};
+const bossTopics=wi=>[...new Set([0,1,2,3,4,5].map(k=>nodeTopic(wi*7+k)))];
 const on=()=>band().topics.filter(t=>!S.off[S.band+':'+t.id]);
-const save=()=>{try{localStorage.setItem('mathquest.v1',JSON.stringify({band:S.band,off:S.off,best:S.best,stats:S.stats}))}catch(e){}};
+const freeMax=()=>Math.min(300,100+(S.flv-1)*20);
+const save=()=>{try{const{b,scene,view,...keep}=S;localStorage.setItem('mathquest.v2',JSON.stringify(keep))}catch(e){}};
 
-const newQ=()=>{const L=on(),d=diff();let n,t,i=0;do{t=pick(L);n=t.g(d)}while(S.cur&&n.q===S.cur.q&&++i<6);S.cur={...n,t:t.id,d};S.hinted=0;$('ans').value='';fb('');renderQ();renderStats()};
+/* ---------- save codes ---------- */
+const B=BigInt,ck=t=>([...t].reduce((a,ch,i)=>a+parseInt(ch,36)*(i+1),0)%36).toString(36).toUpperCase();
+const enc=()=>{let n=1n;const push=(v,b)=>{n=n*B(b)+B(v)};push(BANDS.findIndex(x=>x.id===S.band),4);push(S.up.w,6);push(S.up.a,6);push(S.up.c,6);push(S.limit,4);for(const s of S.stars)push(s,4);push(Math.min(S.coins,99999),100000);let t=n.toString(36).toUpperCase();t+=ck(t);return t.match(/.{1,4}/g).join('-')};
+const dec=code=>{let t=String(code).toUpperCase().replace(/[^0-9A-Z]/g,'');if(t.length<4)return null;const c=t.slice(-1);t=t.slice(0,-1);if(ck(t)!==c)return null;let n=0n;for(const ch of t)n=n*36n+B(parseInt(ch,36));const pop=b=>{const v=Number(n%B(b));n/=B(b);return v};
+ const coins=pop(100000),stars=[];for(let i=0;i<35;i++)stars.unshift(pop(4));const limit=pop(4),c2=pop(6),a=pop(6),w=pop(6),bi=pop(4);if(n!==1n||!BANDS[bi])return null;return{band:BANDS[bi].id,up:{w,a,c:c2},limit,stars,coins}};
 
-/* ---------- rendering ---------- */
+/* ---------- navigation ---------- */
+const TABS=[['map','Adventure'],['shop','Workshop'],['free','Free practice'],['teach','Teachers']];
+const tabOf=()=>S.view==='battle'?(S.b&&S.b.mode==='free'?'free':'map'):['story','cert'].includes(S.view)?'map':S.view;
+const go=v=>{S.view=v;if(v!=='battle')S.b=null;if(v!=='story')S.scene=null;render();scrollTo({top:0})};
+const adventure=()=>{if(!S.seen.includes('intro'))playScene('intro');else go('map')};
+const playScene=id=>{S.scene={id,i:0};go('story')};
+const endScene=()=>{const id=S.scene.id;if(!S.seen.includes(id))S.seen.push(id);save();go(id==='end'?'cert':'map')};
+
+const render=()=>{
+ $('grades').innerHTML=BANDS.map(b=>`<button type="button" data-act="band:${b.id}" aria-pressed="${b.id===S.band}">${b.name}</button>`).join('');
+ const t=tabOf();$('nav').innerHTML=TABS.map(([k,l])=>`<button type="button" data-act="nav:${k}"${k===t?' aria-current="page"':''}>${l}</button>`).join('');
+ renderCoins();
+ const V={map:'vMap',battle:'vBattle',story:'vStory',shop:'vShop',teach:'vTeach',cert:'vCert'};
+ for(const[k,id]of Object.entries(V))$(id).hidden=k!==S.view;
+ ({map:renderMap,battle:renderBattle,story:renderStory,shop:renderShop,teach:renderTeach,cert:renderCert})[S.view]()};
+const renderCoins=()=>{$('coins').innerHTML=coinIcon+S.coins};
+
+/* ---------- map ---------- */
+const node=i=>{const k=i%7,s=S.stars[i],u=unlocked(i),bl=u&&blocked(i),wi=Math.floor(i/7),tn=k===6?WORLDS[wi].boss[0]:nodeTopic(i).name;
+ return `<button type="button" class="node${k===6?' boss':''}${s?' done':u&&!bl?' open':''}" data-act="node:${i}"${!u||bl?' disabled':''} aria-label="${k===6?'Boss':'Stage '+(k+1)}: ${tn}${s?', '+s+' stars':''}${!u?', locked':bl?', come back tomorrow':''}"><i>${k===6?'Boss':wi+1+'-'+(k+1)}</i><small>${'★'.repeat(s)}${'☆'.repeat(3-s)}</small><span>${tn}</span></button>`};
+const renderMap=()=>{const cr=WORLDS.filter((w,i)=>cleared(i*7+6)).length,tot=S.stars.reduce((a,b)=>a+b,0),full=S.limit>0&&dayN()>=S.limit;
+ $('vMap').innerHTML=`<div class="wrap"><div class="top"><div class="gems">${WORLDS.map((w,i)=>gem(w.gem,cleared(i*7+6))).join('')}</div><span>Crystals <b>${cr} of 5</b></span><span>Stars <b>${tot} of 105</b></span>${S.limit?`<span>New stages today <b>${Math.min(dayN(),S.limit)} of ${S.limit}</b></span>`:''}${cleared(34)?'<button type="button" class="go" data-act="nav:cert">View certificate</button>':''}</div>
+ ${full?'<p class="alert">Bolt has explored enough new places for today. Come back tomorrow! You can still replay stages to earn more stars and coins, or try Free practice.</p>':''}
+ <div class="worlds">${WORLDS.map((w,wi)=>{const open=unlocked(wi*7),need=open&&cleared(wi*7+5)&&!cleared(wi*7+6)&&wStars(wi)<12;
+  return `<article class="world${open?'':' lock'}">${scene(w,'0 110 800 220','','art')}<div class="wb"><h3>World ${wi+1}: ${w.name}${cleared(wi*7+6)?`<span class="found">${w.crystal} found</span>`:''}</h3><p>${open?w.blurb:`Beat the World ${wi} boss to open this land.`}</p>${open?`<div class="nodes">${[0,1,2,3,4,5,6].map(k=>node(wi*7+k)).join('')}</div>`:''}${need?`<p class="note">Earn ${12-wStars(wi)} more stars in this world to face the boss. Replay stages for 3 stars.</p>`:''}</div></article>`}).join('')}</div></div>`};
+
+/* ---------- battle ---------- */
+const startStage=i=>{if(!unlocked(i)||blocked(i))return;const wi=Math.floor(i/7),k=i%7,w=WORLDS[wi],boss=k===6,m=boss?w.boss:w.mons[k%3],mx=Math.round((110+40*wi)*(boss?1.7:1));
+ S.b={mode:'stage',i,wi,boss,d:Math.min(3,[1,1,2,2,3][wi]+(boss?1:0)),hp:maxHp(),mhp:mx,mmax:mx,streak:0,right:0,tries:0,earned:0,mon:[m[0],m[1],m[2],boss?1:0,m[3]?1:0],cur:null,banner:null};go('battle')};
+const startFree=()=>{const m=FREE.mons[(S.flv-1)%FREE.mons.length];S.b={mode:'free',hp:maxHp(),mhp:freeMax(),mmax:freeMax(),streak:0,right:0,tries:0,earned:0,mon:[m[0],m[1],m[2],0,0],cur:null,banner:null};go('battle')};
+const renderBattle=()=>{const b=S.b,w=b.mode==='free'?FREE:WORLDS[b.wi];
+ $('arena').style.background=w.pal.sky1;
+ $('arenaSvg').innerHTML=scene(w,'0 0 800 360',`<ellipse cx="200" cy="296" rx="100" ry="18" fill="${w.pal.g2}"/><ellipse cx="600" cy="296" rx="110" ry="18" fill="${w.pal.g2}"/><g transform="translate(200 292)"><g id="heroIn">${heroSvg(S.up)}</g></g><g transform="translate(600 292)"><g id="monIn">${monSvg(b.mon[1],b.mon[2],b.mon[3],b.mon[4])}</g></g><circle id="bolt" r="${10+S.up.w*1.5}" fill="${WPC[S.up.w]}" stroke="#fff" stroke-width="4" opacity="0"/>`,'','xMidYMax meet');
+ $('bTitle').textContent=b.mode==='free'?`Free practice · Level ${S.flv}`:b.boss?`World ${b.wi+1} boss: ${b.mon[0]}`:`Stage ${b.wi+1}-${b.i%7+1} · ${nodeTopic(b.i).name}`;
+ renderBars();if(!b.cur)newQ();else{renderQ();renderStats();if(b.cur.done)fb(`The answer is ${b.cur.show||M(b.cur.a)}.`,'bad',b.cur.hint);else fb('')}renderBanner()};
+const newQ=()=>{const b=S.b,L=b.mode==='free'?on():b.boss?bossTopics(b.wi):[nodeTopic(b.i)],d=b.mode==='free'?Math.min(3,1+Math.floor((S.flv-1)/2)):b.d;let n,t,k=0;do{t=pick(L);n=t.g(d)}while(b.cur&&n.q===b.cur.q&&++k<6);b.cur={...n,t:t.id,d};b.hinted=0;$('ans').value='';fb('');renderQ();renderStats()};
 const fb=(m,c='',h='')=>{const e=$('fb');e.className=c;e.textContent=m;if(h){const s=document.createElement('small');s.textContent=h;e.append(s)}};
-const renderGrades=()=>{$('grades').innerHTML=BANDS.map(b=>`<button type="button" data-b="${b.id}" aria-pressed="${b.id===S.band}">${b.name}</button>`).join('')};
-const renderChips=()=>{$('chips').innerHTML=band().topics.map(t=>`<button type="button" data-t="${t.id}" aria-pressed="${!S.off[S.band+':'+t.id]}">${t.name}</button>`).join('')};
-const renderBars=()=>{$('hpBar').style.width=S.hp+'%';$('mBar').style.width=(S.mhp/mmax()*100)+'%';$('mName').textContent=MONS[(S.level-1)%MONS.length][0]};
-const renderMon=()=>{$('monIn').innerHTML=monSvg(S.level-1);renderBars()};
-const renderStats=()=>{$('sc').textContent=S.score;$('st').textContent=S.streak;$('lv').textContent=S.level;$('bs').textContent=S.best};
-const renderQ=()=>{const c=S.cur,t=band().topics.find(x=>x.id===c.t);$('meta').textContent=`${t?t.name:''} · difficulty ${'★'.repeat(c.d)}`;$('p').textContent=c.p||'';$('q').innerHTML=c.q;$('pic').innerHTML=c.pic||'';$('next').hidden=!c.done;$('skip').hidden=!!c.done};
-const renderRep=()=>{$('rep').innerHTML=band().topics.map(t=>{const[n,r]=S.stats[S.band+':'+t.id]||[0,0],p=n?Math.round(r/n*100):0;return`<div class="rr"><span>${t.name}</span><span class="t"><i style="width:${p}%"></i></span><span>${n?p+'%':'–'}</span></div>`}).join('')};
-const renderBanner=()=>{const b=S.banner,el=$('banner');el.hidden=!b;if(!b)return;
- if(b==='win'){$('bT').textContent=`You beat ${MONS[(S.level-1)%MONS.length][0]}!`;$('bP').textContent=`Level ${S.level+1} is next. Bolt gets some energy back.`;$('bB').textContent='Next monster'}
- else{$('bT').textContent='Bolt is out of energy';$('bP').textContent='Recharge and try this monster again. Your score stays.';$('bB').textContent='Recharge'}};
-const renderAll=()=>{renderGrades();renderChips();renderMon();renderStats();renderQ();renderRep();renderBanner()};
+const renderBars=()=>{const b=S.b;$('hpBar').style.width=(b.hp/maxHp()*100)+'%';$('mBar').style.width=(b.mhp/b.mmax*100)+'%';$('mName').textContent=b.mon[0]};
+const renderStats=()=>{const b=S.b;$('sc').textContent=b.earned;$('st').textContent=b.streak;$('lv').textContent=`${b.right} of ${b.tries}`};
+const renderQ=()=>{const c=S.b.cur,t=band().topics.find(x=>x.id===c.t);$('meta').textContent=`${t?t.name:''} · difficulty ${'★'.repeat(c.d)}`;$('p').textContent=c.p||'';$('q').innerHTML=c.q;$('pic').innerHTML=c.pic||'';$('next').hidden=!c.done;$('skip').hidden=!!c.done};
+const renderBanner=()=>{const bn=S.b&&S.b.banner,el=$('banner');el.hidden=!bn;if(!bn)return;$('bT').textContent=bn.t;$('bS').textContent=bn.s?'★'.repeat(bn.s)+'☆'.repeat(3-bn.s):'';$('bP').textContent=bn.p;$('bA').innerHTML=bn.a.map(([l,a],j)=>`<button type="button" class="${j?'ghost':'go'}" data-act="ban:${a}">${l}</button>`).join('');$('bA').querySelector('button')?.focus()};
 
-/* ---------- animation ---------- */
-const anim=(el,k,ms)=>still||!el.animate?null:el.animate(k,{duration:ms,easing:'ease-out'});
-const zap=cb=>{if(still){setTimeout(cb,400);return}const b=$('bolt');anim(b,[{transform:'translate(284px,148px) scale(.6)',opacity:1},{transform:'translate(570px,190px) scale(1.3)',opacity:1},{transform:'translate(590px,190px) scale(2)',opacity:0}],420);
- setTimeout(()=>{anim($('monIn'),[{transform:'translateX(0)'},{transform:'translateX(16px) rotate(4deg)',opacity:.5},{transform:'translateX(-10px)'},{transform:'translateX(6px)',opacity:.6},{transform:'translateX(0)',opacity:1}],380)},340);
- setTimeout(cb,850)};
+const anim=(el,k,ms)=>still||!el||!el.animate?null:el.animate(k,{duration:ms,easing:'ease-out'});
+const zap=cb=>{if(still){setTimeout(cb,400);return}anim($('bolt'),[{transform:'translate(292px,126px) scale(.6)',opacity:1},{transform:'translate(570px,190px) scale(1.3)',opacity:1},{transform:'translate(590px,190px) scale(2)',opacity:0}],420);
+ setTimeout(()=>anim($('monIn'),[{transform:'translateX(0)'},{transform:'translateX(16px) rotate(4deg)',opacity:.5},{transform:'translateX(-10px)'},{transform:'translateX(6px)',opacity:.6},{transform:'translateX(0)',opacity:1}],380),340);setTimeout(cb,850)};
 const hurt=()=>{anim($('monIn'),[{transform:'translateX(0)'},{transform:'translateX(-120px)'},{transform:'translateX(0)'}],420);setTimeout(()=>anim($('heroIn'),[{transform:'translateX(0)'},{transform:'translateX(-14px)'},{transform:'translateX(10px)'},{transform:'translateX(0)'}],300),200)};
+const hitAmt=b=>b.mode==='free'?Math.max(6,20-3*S.up.a):Math.max(6,22+5*b.wi+(b.boss?6:0)-4*S.up.a);
 
-/* ---------- game flow ---------- */
-const check=()=>{const c=S.cur;if(!c||S.busy||c.done||S.banner)return;const raw=$('ans').value;if(!raw.trim()){$('ans').focus();return}
+const check=()=>{const b=S.b,c=b&&b.cur;if(!c||b.busy||c.done||b.banner)return;const raw=$('ans').value;if(!raw.trim()){$('ans').focus();return}
  const u=c.kind==='time'?ptime(raw):pnum(raw);
  if(Number.isNaN(u)){fb(c.kind==='time'?'Type the time like 3:45.':'Type a number, like 12, −3, 2.5 or 3/4.','bad');return}
- const ok=c.kind==='time'?u===c.a:Math.abs(u-c.a)<=(c.tol||1e-6),k=S.band+':'+c.t,st=S.stats[k]||(S.stats[k]=[0,0]);st[0]++;
- if(ok){st[1]++;S.streak++;S.score+=10*c.d+(S.hinted?0:Math.min(S.streak,10)*2);S.best=Math.max(S.best,S.score);S.mhp=Math.max(0,S.mhp-(20+Math.min(S.streak-1,4)*5));
-  fb(pick(['Correct!','Nice work!','You got it!','Great job!','Zap!'])+(S.streak>2?` ${S.streak} in a row.`:''),'ok');S.busy=1;
-  zap(()=>{S.busy=0;renderBars();if(S.mhp<=0){S.banner='win';renderBanner()}else newQ()})}
- else{S.streak=0;S.hp=Math.max(0,S.hp-20);c.done=1;fb(`Not quite. The answer is ${c.show||M(c.a)}.`,'bad',c.hint);hurt();renderBars();renderQ();if(S.hp<=0)setTimeout(()=>{S.banner='lose';renderBanner()},600)}
- save();renderStats();renderRep()};
+ const ok=c.kind==='time'?u===c.a:Math.abs(u-c.a)<=(c.tol||1e-6),k=S.band+':'+c.t,st=S.stats[k]||(S.stats[k]=[0,0]);st[0]++;b.tries++;
+ if(ok){st[1]++;b.right++;b.streak++;const g=b.mode==='free'?1:2+c.d;S.coins+=g;b.earned+=g;b.mhp=Math.max(0,b.mhp-(dmg()+Math.min(b.streak-1,4)*2));
+  fb(pick(['Correct!','Nice work!','You got it!','Great job!','Zap!'])+(b.streak>2?` ${b.streak} in a row.`:'')+` +${g} coins`,'ok');b.busy=1;
+  zap(()=>{if(S.b!==b)return;b.busy=0;renderBars();if(b.mhp<=0)win();else newQ()})}
+ else{b.streak=0;b.hp=Math.max(0,b.hp-hitAmt(b));c.done=1;fb(`Not quite. The answer is ${c.show||M(c.a)}.`,'bad',c.hint);hurt();renderBars();renderQ();if(b.hp<=0)setTimeout(()=>{if(S.b===b)lose()},600)}
+ save();renderStats();renderCoins()};
+const win=()=>{const b=S.b;
+ if(b.mode==='free'){b.banner={t:`You beat ${b.mon[0]}!`,p:`Level ${S.flv+1} is next. You earned ${b.earned} coins.`,a:[['Next monster','fnext']]};return renderBanner()}
+ const acc=b.right/b.tries,st=acc>=.9?3:acc>=.7?2:1,first=!cleared(b.i),bonus=first?20+10*st+(b.boss?80:0):5*st;
+ if(first){if(S.day!==today()){S.day=today();S.dayN=0}S.dayN++}
+ S.stars[b.i]=Math.max(S.stars[b.i],st);S.coins+=bonus;b.earned+=bonus;save();renderCoins();
+ const a=[];if(b.boss&&first)a.push(['Continue the story','story']);else{if(b.i%7<6&&unlocked(b.i+1)&&!blocked(b.i+1))a.push(['Next stage','next']);a.push(['Back to map','map']);a.push(['Play again','retry'])}
+ b.banner={t:b.boss?`You beat ${b.mon[0]}!`:'Stage clear!',s:st,p:`${b.right} of ${b.tries} correct. You earned ${b.earned} coins.`+(b.boss&&first?` You found the ${WORLDS[b.wi].crystal}!`:st<3?' Get 90% correct for 3 stars.':''),a};renderBanner()};
+const lose=()=>{const b=S.b;b.banner=b.mode==='free'?{t:'Bolt is out of energy',p:'Recharge and keep practising. Your coins are safe.',a:[['Recharge','frecharge']]}:{t:'Bolt is out of energy',p:'Your coins are safe. Try again, or upgrade your armor and energy core in the Workshop.',a:[['Try again','retry'],['Workshop','shop']]};renderBanner()};
+const BA={map:()=>go('map'),shop:()=>go('shop'),retry:()=>startStage(S.b.i),next:()=>startStage(S.b.i+1),story:()=>playScene(S.b.wi===4?'end':'w'+S.b.wi),fnext:()=>{S.flv++;save();startFree()},frecharge:()=>startFree()};
 
+/* ---------- story, shop, teachers, certificate ---------- */
+const renderStory=()=>{const sc=SC[S.scene.id],[who,txt]=sc[S.scene.i],[nm,art]=PORT[who],last=S.scene.i===sc.length-1;
+ $('vStory').innerHTML=`<div class="wrap story"><div class="por">${art()}</div><div class="bubble"><b>${nm}</b><p>${txt}</p><div class="row"><button type="button" class="go" data-act="snext">${last?'Continue':'Next'}</button>${last?'':'<button type="button" class="ghost" data-act="sskip">Skip story</button>'}<span class="dots">${S.scene.i+1} of ${sc.length}</span></div></div></div>`;
+ $('vStory').querySelector('.go').focus()};
+const renderShop=(msg='')=>{$('vShop').innerHTML=`<div class="wrap shop"><div class="pv"><h2>Professor Pi's Workshop</h2><p>Spend coins on upgrades. Tougher worlds hit harder, so better gear helps.</p><svg viewBox="-120 -244 240 258" role="img" aria-label="Bolt wearing current gear">${heroSvg(S.up)}</svg><p class="big">${coinIcon} ${S.coins} coins</p></div><div class="ups"><p id="shopMsg">${msg}</p>${Object.entries(GEAR).map(([k,g])=>{const l=S.up[k],cost=COST[l];
+ return `<article class="up"><h3>${g.title}</h3><p class="tier">${g.tiers[l]}<span>level ${l+1} of 6</span></p><div class="pips">${g.tiers.map((_,j)=>`<i class="${j<=l?'on':''}"></i>`).join('')}</div><p>${g.stat(l)}.${l<5?` Next: ${g.tiers[l+1]}, ${g.stat(l+1).toLowerCase()}.`:''}</p>${l<5?`<button type="button" class="go" data-act="buy:${k}"${S.coins<cost?' disabled':''}>Buy for ${cost} coins</button>${S.coins<cost?`<span class="note">You need ${cost-S.coins} more coins.</span>`:''}`:'<p class="maxed">Fully upgraded</p>'}</article>`}).join('')}</div></div>`};
+const renderRep=()=>{$('rep').innerHTML=band().topics.map(t=>{const[n,r]=S.stats[S.band+':'+t.id]||[0,0],p=n?Math.round(r/n*100):0;return`<div class="rr"><span>${t.name}</span><span class="t"><i style="width:${p}%"></i></span><span>${n?p+'%':'–'}</span></div>`}).join('')};
+const renderChips=()=>{$('chips').innerHTML=band().topics.map(t=>`<button type="button" data-act="chip:${t.id}" aria-pressed="${!S.off[S.band+':'+t.id]}">${t.name}</button>`).join('')};
+const renderTeach=()=>{$('limit').value=String(S.limit);renderChips();renderRep();$('code').textContent=enc()};
+const renderCert=()=>{$('certName').value=S.name||'';$('cBand').textContent=band().name;$('cStars').textContent=S.stars.reduce((a,b)=>a+b,0);$('cGems').innerHTML=WORLDS.map(w=>gem(w.gem,1)).join('');$('cDate').textContent=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'})};
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const[a,v]=el.dataset.act.split(':');
+ if(a==='nav'){v==='map'?adventure():v==='free'?startFree():go(v)}
+ else if(a==='band'){if(v===S.band)return;S.band=v;save();if(S.view==='battle')S.b.mode==='free'?startFree():go('map');else render()}
+ else if(a==='node')startStage(+v);
+ else if(a==='ban'){BA[v]&&BA[v]()}
+ else if(a==='leave')go('map');
+ else if(a==='snext'){S.scene.i++;S.scene.i>=SC[S.scene.id].length?endScene():renderStory()}
+ else if(a==='sskip')endScene();
+ else if(a==='buy'){const l=S.up[v],c=COST[l];if(l<5&&S.coins>=c){S.coins-=c;S.up[v]++;save();renderCoins();renderShop(`Upgraded to ${GEAR[v].tiers[S.up[v]]}!`)}}
+ else if(a==='chip'){const k=S.band+':'+v;if(!S.off[k]&&on().length===1){$('copied').textContent='Keep at least one practice topic turned on.';return}S.off[k]=!S.off[k];save();renderChips()}});
 $('f').addEventListener('submit',e=>{e.preventDefault();check()});
 $('pad').innerHTML=['7','8','9','−','⌫','4','5','6','/','.','1','2','3',':','0'].map(k=>`<button type="button" data-k="${k}" aria-label="${k==='⌫'?'Delete':k}">${k}</button>`).join('');
 $('pad').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;const a=$('ans');a.value=k==='⌫'?a.value.slice(0,-1):a.value+k});
-$('hint').addEventListener('click',()=>{if(!S.cur||S.cur.done)return;S.hinted=1;fb('Hint:','',S.cur.hint)});
-$('skip').addEventListener('click',()=>{if(!S.busy&&!S.banner){S.streak=0;newQ()}});
-$('next').addEventListener('click',()=>{if(!S.banner)newQ();$('ans').focus()});
-$('bB').addEventListener('click',()=>{if(S.banner==='win'){S.level++;S.hp=Math.min(100,S.hp+30)}else{S.hp=100;S.streak=0}S.mhp=mmax();S.banner=null;renderAll();newQ()});
-$('grades').addEventListener('click',e=>{const b=e.target.closest('button')?.dataset.b;if(!b||b===S.band)return;S.band=b;S.level=1;S.hp=100;S.mhp=mmax();S.streak=0;S.banner=null;S.busy=0;save();renderAll();newQ()});
-$('chips').addEventListener('click',e=>{const t=e.target.closest('button')?.dataset.t;if(!t)return;const k=S.band+':'+t;if(!S.off[k]&&on().length===1){fb('Keep at least one topic turned on.','bad');return}S.off[k]=!S.off[k];save();renderChips();if(S.off[S.band+':'+S.cur.t]&&!S.busy)newQ()});
-$('copy').addEventListener('click',async()=>{const lines=band().topics.map(t=>{const[n,r]=S.stats[S.band+':'+t.id]||[0,0];return`${t.name}: ${r} of ${n} correct${n?` (${Math.round(r/n*100)}%)`:''}`});const txt=`Math Quest report (${band().name})\nScore ${S.score}, level ${S.level}\n`+lines.join('\n');try{await navigator.clipboard.writeText(txt);$('copied').textContent='Report copied. Paste it into an email or your gradebook notes.'}catch(e){$('copied').textContent='Copy was blocked by the browser. Here is the report: '+txt.replace(/\n/g,' · ')}});
-$('reset').addEventListener('click',()=>{for(const t of band().topics)delete S.stats[S.band+':'+t.id];save();renderRep();$('copied').textContent='Progress for this grade band was cleared.'});
+$('hint').addEventListener('click',()=>{const c=S.b&&S.b.cur;if(!c||c.done)return;S.b.hinted=1;fb('Hint:','',c.hint)});
+$('skip').addEventListener('click',()=>{const b=S.b;if(b&&!b.busy&&!b.banner){b.streak=0;newQ()}});
+$('next').addEventListener('click',()=>{if(S.b&&!S.b.banner)newQ();$('ans').focus()});
+$('limit').addEventListener('change',e=>{S.limit=+e.target.value;save();$('code').textContent=enc()});
+$('copy').addEventListener('click',async()=>{const lines=band().topics.map(t=>{const[n,r]=S.stats[S.band+':'+t.id]||[0,0];return`${t.name}: ${r} of ${n} correct${n?` (${Math.round(r/n*100)}%)`:''}`});
+ const txt=`Math Quest report (${band().name})\nAdventure: ${WORLDS.filter((w,i)=>cleared(i*7+6)).length} of 5 crystals, ${S.stars.reduce((a,b)=>a+b,0)} of 105 stars\n`+lines.join('\n');
+ try{await navigator.clipboard.writeText(txt);$('copied').textContent='Report copied. Paste it into an email or your gradebook notes.'}catch(e){$('copied').textContent='Copy was blocked by the browser. Report: '+txt.replace(/\n/g,' · ')}});
+$('reset').addEventListener('click',()=>{for(const t of band().topics)delete S.stats[S.band+':'+t.id];save();renderRep();$('copied').textContent='The report for this grade level was cleared.'});
+$('copyCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(enc());$('codeMsg').textContent='Save code copied.'}catch(e){$('codeMsg').textContent='Copy was blocked. Write the code down instead.'}});
+$('load').addEventListener('click',()=>{const d=dec($('loadCode').value);if(!d){$('codeMsg').textContent="That code doesn't look right. Check each letter and number and try again.";return}
+ Object.assign(S,d);S.seen=['intro',...[0,1,2,3].filter(i=>cleared(i*7+6)).map(i=>'w'+i),...(cleared(34)?['end']:[])];save();$('loadCode').value='';render();$('codeMsg').textContent='Save loaded. Welcome back!'});
+let armed=0;$('wipe').addEventListener('click',()=>{if(!armed){armed=1;$('wipe').textContent='Click again to erase everything';$('wipeMsg').textContent='This erases all stars, coins and upgrades on this device. It cannot be undone unless you have a save code.';setTimeout(()=>{armed=0;$('wipe').textContent='Reset adventure'},6000);return}
+ armed=0;Object.assign(S,{coins:0,up:{w:0,a:0,c:0},stars:Array(35).fill(0),seen:[],day:'',dayN:0,flv:1});save();$('wipe').textContent='Reset adventure';$('wipeMsg').textContent='The adventure was reset.';render()});
+$('certName').addEventListener('input',e=>{S.name=e.target.value.slice(0,40);save()});
+$('print').addEventListener('click',()=>{try{window.print()}catch(e){}});
 
-const start=d=>{if(d&&d.band)Object.assign(S,d);else{try{const s=JSON.parse(localStorage.getItem('mathquest.v1')||'{}');for(const k of['band','off','best','stats'])if(s[k]!=null)S[k]=s[k]}catch(e){}}
- if(!BANDS.some(b=>b.id===S.band))S.band='g2';S.busy=0;S.mhp=Math.min(S.mhp,mmax());
- if(!S.cur||!band().topics.some(t=>t.id===S.cur.t))newQ();renderAll();
- if(S.cur.done){fb(`The answer is ${S.cur.show||M(S.cur.a)}.`,'bad',S.cur.hint)}
+/* ---------- start ---------- */
+const start=d=>{if(d&&Array.isArray(d.stars))Object.assign(S,d);else{try{const s=JSON.parse(localStorage.getItem('mathquest.v2')||'null');if(s)Object.assign(S,s);else{const o=JSON.parse(localStorage.getItem('mathquest.v1')||'{}');for(const k of['band','off','stats'])if(o[k]!=null)S[k]=o[k]}}catch(e){}}
+ if(!BANDS.some(b=>b.id===S.band))S.band='g2';if(!Array.isArray(S.stars)||S.stars.length!==35)S.stars=Array(35).fill(0);
+ if(S.b)S.b.busy=0;if(!S.view||(S.view==='battle'&&!S.b)||(S.view==='story'&&!S.scene))S.view='map';
+ if(S.view==='map'&&!S.seen.includes('intro'))playScene('intro');else render();
  window.claude?.hot?.snapshot?.(()=>S)};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
