@@ -677,8 +677,8 @@ const FX={
  nope:t=>tone(220,t,.18,{type:'triangle',v:.12,lp:800})};
 const sfx=(n,dl=0,p)=>{if(!S.sfx||!initAudio())return;try{if(AC.state==='suspended')AC.resume();FX[n](AC.currentTime+.01+dl,p)}catch(e){}};
 
-/* The song: a calm fantasy theme at 66 bpm in D minor. Chords Dm, Bb, F, C. Strings, harp, flute and bells; frame drums in battle. Sections A B C B, 4 bars each. */
-const SPB=60/66/4;
+/* The song: a calm fantasy theme at 78 bpm in D minor. Chords Dm, Bb, F, C. Strings, harp, flute and bells; frame drums in battle. Sections A B C B, 4 bars each. */
+const SPB=60/78/4;
 const CH=[[50,57,62,65],[46,53,58,62],[48,53,57,60],[48,52,55,60]],ROOT=[38,34,41,36];
 const mel=a=>{const m=[];for(const[s,n,l]of a)m[s]=[n,l];return m};
 const MEL={A:mel([[0,69,4],[4,74,4],[8,76,2],[10,77,6],[16,74,4],[20,70,4],[24,74,8],[32,72,4],[36,77,4],[40,76,2],[42,74,2],[44,72,4],[48,76,6],[54,74,2],[56,72,8]]),
