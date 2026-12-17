@@ -10,6 +10,7 @@ Play it at https://mathquestgame.github.io
 - **Stars:** 3 stars for 90% correct, 2 for 70%; each boss needs 12 stars from its world
 - **Pacing:** 2 new stages a day by default (about a month); teachers can change this
 - **Side quests:** characters marked with a gold ! give quests: find a lost item in each land, drive off creatures, open chests, keep a streak, practice in lessons. A ? means a quest is ready to turn in for coins
+- **Companions:** the Beastkeeper in Haven gives a free starter pet (Ember Kit, Mossling or Pebblepup). It follows you around the world and helps in battle. Three more can be adopted with coins
 - **Levels:** correct answers, lessons and chests give XP; your level shows in the header and in battle
 - **Coins and the Forge:** earn coins for correct answers and spend them on weapon, armor and amulet upgrades
 - **Free practice:** endless mode with teacher-chosen topics
