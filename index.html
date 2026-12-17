@@ -655,7 +655,7 @@ const FX={
 const sfx=(n,dl=0,p)=>{if(!S.sfx||!initAudio())return;try{if(AC.state==='suspended')AC.resume();FX[n](AC.currentTime+.01+dl,p)}catch(e){}};
 
 /* The song: 84 bpm lo-fi in C. Chords Fmaj7, Em7, Dm7, Cmaj7. Sections A B C B, 4 bars each. */
-const SPB=60/84/4;
+const SPB=60/70/4;
 const CH=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]];
 const mel=a=>{const m=[];for(const[s,n,l]of a)m[s]=[n,l];return m};
 const MEL={A:mel([[0,69,2],[3,72,2],[6,76,4],[12,74,2],[14,72,2],[16,67,2],[19,69,2],[22,67,6],[30,64,2],[32,74,2],[35,72,2],[38,69,4],[44,72,2],[46,74,2],[48,76,4],[54,74,2],[56,72,6]]),
@@ -676,7 +676,7 @@ const mStepPlay=(s,t)=>{const sec=SECT[Math.floor(s/64)%4],i=s%64,bar=i>>4,b=i%1
  if(sec==='C'){if(b%4===2)bell(mtof(ch[(bar+(b>>2))%4]+12),t,SPB*3,.04)}else{const n=MEL[sec][i];if(n)bell(mtof(n[0]+k),t,SPB*n[1])}
  if(Math.random()<.25)noise(t+Math.random()*SPB,.015,{v:.025*Math.random(),f:3000+Math.random()*4000,q:.7,bus:MUS})};
 const sched=()=>{if(!AC)return;if(mNext<AC.currentTime)mNext=AC.currentTime+.05;while(mNext<AC.currentTime+.25){if(mStep%16===0)mKey=keyFor();try{mStepPlay(mStep,mNext)}catch(e){}mNext+=SPB;mStep++}};
-const musicStart=()=>{if(!S.music||mTimer||!initAudio())return;if(AC.state==='suspended')AC.resume();const n=AC.currentTime;mNext=n+.1;MUS.gain.cancelScheduledValues(n);MUS.gain.setValueAtTime(MUS.gain.value,n);MUS.gain.linearRampToValueAtTime(.55,n+2.5);mTimer=setInterval(sched,60);sched()};
+const musicStart=()=>{if(!S.music||mTimer||!initAudio())return;if(AC.state==='suspended')AC.resume();const n=AC.currentTime;mNext=n+.1;MUS.gain.cancelScheduledValues(n);MUS.gain.setValueAtTime(MUS.gain.value,n);MUS.gain.linearRampToValueAtTime(.35,n+3);mTimer=setInterval(sched,60);sched()};
 const musicStop=()=>{if(!AC||!mTimer)return;clearInterval(mTimer);mTimer=0;const n=AC.currentTime;MUS.gain.cancelScheduledValues(n);MUS.gain.setValueAtTime(MUS.gain.value,n);MUS.gain.linearRampToValueAtTime(0,n+.4)};
 const renderSnd=()=>{$('musicBtn').setAttribute('aria-pressed',!!S.music);$('musicBtn').textContent=S.music?'Music on':'Music off';$('sfxBtn').setAttribute('aria-pressed',!!S.sfx);$('sfxBtn').textContent=S.sfx?'Sound on':'Sound off'};
 $('musicBtn').addEventListener('click',()=>{S.music=!S.music;save();S.music?musicStart():musicStop();renderSnd()});
