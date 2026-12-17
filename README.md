@@ -6,9 +6,11 @@ Play it at https://mathquestgame.github.io
 
 - **Explore:** walk around the hub town of Haven and five lands (arrow keys, WASD, tap to walk, or the on-screen pad on phones). Talk to characters, open riddle-locked chests and run into roaming creatures; every encounter is a math battle
 - **Adventure:** 5 lands, 30 guardians and 5 bosses, with story scenes and an ending certificate. Guardians block the path until beaten, and a sealed gate guards each boss
-- **Lessons:** the Scholar and every guardian offer a short lesson with worked examples and a practice question; the Quest log shows a learning path with accuracy per skill
+- **Lessons:** the Scholar and every guardian offer a short lesson with worked examples and a practice question; the Quest log shows a learning roadmap of skill cards with accuracy and badges (New, In progress, Mastered)
 - **Stars:** 3 stars for 90% correct, 2 for 70%; each boss needs 12 stars from its world
 - **Pacing:** 2 new stages a day by default (about a month); teachers can change this
+- **Side quests:** characters marked with a gold ! give quests: find a lost item in each land, drive off creatures, open chests, keep a streak, practice in lessons. A ? means a quest is ready to turn in for coins
+- **Levels:** correct answers, lessons and chests give XP; your level shows in the header and in battle
 - **Coins and the Forge:** earn coins for correct answers and spend them on weapon, armor and amulet upgrades
 - **Free practice:** endless mode with teacher-chosen topics
 - **Class codes:** teachers create a class and share a 6-character code; students join with a nickname, and a class dashboard shows each student's Sigils, stars, accuracy, weakest topic and last played date
