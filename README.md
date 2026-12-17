@@ -1,13 +1,15 @@
 # Math Quest
 
-A free math adventure game for students from Grade 2 through high school. Bolt the robot travels across five worlds to win back the Number Crystals from the Muddle King, answering math questions to beat monsters and bosses.
+A free math adventure game for students from Grade 2 through high school, in a dark fantasy style. A hooded Seeker travels across five lands to reclaim the Sigils of Order from the Hollow King, answering math questions to defeat shadowy creatures and bosses.
+
+Play it at https://mathquestgame.github.io
 
 - **Adventure:** 5 worlds, 30 stages and 5 bosses, with story scenes and an ending certificate
 - **Stars:** 3 stars for 90% correct, 2 for 70%; each boss needs 12 stars from its world
 - **Pacing:** 2 new stages a day by default (about a month); teachers can change this
-- **Coins and Workshop:** earn coins for correct answers and spend them on weapon, armor and energy upgrades
+- **Coins and the Forge:** earn coins for correct answers and spend them on weapon, armor and amulet upgrades
 - **Free practice:** endless mode with teacher-chosen topics
-- **Class codes:** teachers create a class and share a 6-character code; students join with a nickname, and a class dashboard shows each student's crystals, stars, accuracy, weakest topic and last played date
+- **Class codes:** teachers create a class and share a 6-character code; students join with a nickname, and a class dashboard shows each student's Sigils, stars, accuracy, weakest topic and last played date
 - **25 topics:** from adding and telling time to quadratics, trig and logarithms
 - **Privacy:** no accounts and no personal data; progress stays in the browser, and save codes move it between devices
 
