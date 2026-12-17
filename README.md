@@ -4,7 +4,9 @@ A free math adventure game for students from Grade 2 through high school, in a d
 
 Play it at https://mathquestgame.github.io
 
-- **Adventure:** 5 worlds, 30 stages and 5 bosses, with story scenes and an ending certificate
+- **Explore:** walk around the hub town of Haven and five lands (arrow keys, WASD, tap to walk, or the on-screen pad on phones). Talk to characters, open riddle-locked chests and run into roaming creatures; every encounter is a math battle
+- **Adventure:** 5 lands, 30 guardians and 5 bosses, with story scenes and an ending certificate. Guardians block the path until beaten, and a sealed gate guards each boss
+- **Lessons:** the Scholar and every guardian offer a short lesson with worked examples and a practice question; the Quest log shows a learning path with accuracy per skill
 - **Stars:** 3 stars for 90% correct, 2 for 70%; each boss needs 12 stars from its world
 - **Pacing:** 2 new stages a day by default (about a month); teachers can change this
 - **Coins and the Forge:** earn coins for correct answers and spend them on weapon, armor and amulet upgrades
