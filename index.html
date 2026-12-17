@@ -632,9 +632,9 @@ const save=()=>{try{const{b,scene,view,dash,...keep}=S;localStorage.setItem('mat
 
 /* ---------- save codes ---------- */
 const B=BigInt,ck=t=>([...t].reduce((a,ch,i)=>a+parseInt(ch,36)*(i+1),0)%36).toString(36).toUpperCase();
-const enc=()=>{let n=1n;const push=(v,b)=>{n=n*B(b)+B(v)};push(BANDS.findIndex(x=>x.id===S.band),4);push(S.up.w,6);push(S.up.a,6);push(S.up.c,6);push(S.limit,4);for(const s of S.stars)push(s,4);push(Math.min(S.coins,99999),100000);let t=n.toString(36).toUpperCase();t+=ck(t);return t.match(/.{1,4}/g).join('-')};
+const enc=()=>{let n=2n;const push=(v,b)=>{n=n*B(b)+B(v)};push(PETS.reduce((m,p,i)=>S.pets.includes(p.id)?m|1<<i:m,0),64);push(S.pet?PETS.findIndex(p=>p.id===S.pet)+1:0,7);push(BANDS.findIndex(x=>x.id===S.band),4);push(S.up.w,6);push(S.up.a,6);push(S.up.c,6);push(S.limit,4);for(const s of S.stars)push(s,4);push(Math.min(S.coins,99999),100000);let t=n.toString(36).toUpperCase();t+=ck(t);return t.match(/.{1,4}/g).join('-')};
 const dec=code=>{let t=String(code).toUpperCase().replace(/[^0-9A-Z]/g,'');if(t.length<4)return null;const c=t.slice(-1);t=t.slice(0,-1);if(ck(t)!==c)return null;let n=0n;for(const ch of t)n=n*36n+B(parseInt(ch,36));const pop=b=>{const v=Number(n%B(b));n/=B(b);return v};
- const coins=pop(100000),stars=[];for(let i=0;i<35;i++)stars.unshift(pop(4));const limit=pop(4),c2=pop(6),a=pop(6),w=pop(6),bi=pop(4);if(n!==1n||!BANDS[bi])return null;return{band:BANDS[bi].id,up:{w,a,c:c2},limit,stars,coins}};
+ const coins=pop(100000),stars=[];for(let i=0;i<35;i++)stars.unshift(pop(4));const limit=pop(4),c2=pop(6),a=pop(6),w=pop(6),bi=pop(4);let pets=[],pet=null;if(n!==1n){const act=pop(7),mask=pop(64);if(n!==2n)return null;pets=PETS.filter((p,i)=>mask>>i&1).map(p=>p.id);pet=act&&pets.includes(PETS[act-1].id)?PETS[act-1].id:null}if(!BANDS[bi])return null;return{band:BANDS[bi].id,up:{w,a,c:c2},limit,stars,coins,pets,pet}};
 
 /* ---------- navigation ---------- */
 const TABS=[['map','Adventure'],['log','Quest log'],['shop','Forge'],['free','Free practice'],['class','Class'],['teach','Teachers']];
@@ -1186,7 +1186,7 @@ $('copy').addEventListener('click',async()=>{const lines=band().topics.map(t=>{c
 $('reset').addEventListener('click',()=>{for(const t of band().topics)delete S.stats[S.band+':'+t.id];save();renderRep();$('copied').textContent='The report for this grade level was cleared.'});
 $('copyCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(enc());$('codeMsg').textContent='Save code copied.'}catch(e){$('codeMsg').textContent='Copy was blocked. Write the code down instead.'}});
 $('load').addEventListener('click',()=>{const d=dec($('loadCode').value);if(!d){$('codeMsg').textContent="That code doesn't look right. Check each letter and number and try again.";return}
- Object.assign(S,d);S.pos=null;S.chest={};S.q={};S.pets=[];S.pet=null;S.seen=['intro',...[0,1,2,3].filter(i=>cleared(i*7+6)).map(i=>'w'+i),...(cleared(34)?['end']:[])];save();$('loadCode').value='';render();$('codeMsg').textContent='Save loaded. Welcome back!'});
+ Object.assign(S,d);S.pos=null;S.chest={};S.q={};Wd.pet=null;S.seen=['intro',...[0,1,2,3].filter(i=>cleared(i*7+6)).map(i=>'w'+i),...(cleared(34)?['end']:[])];save();$('loadCode').value='';render();$('codeMsg').textContent='Save loaded. Welcome back!'});
 let armed=0;$('wipe').addEventListener('click',()=>{if(!armed){armed=1;$('wipe').textContent='Click again to erase everything';$('wipeMsg').textContent='This erases all stars, coins and upgrades on this device. It cannot be undone unless you have a save code.';setTimeout(()=>{armed=0;$('wipe').textContent='Reset adventure'},6000);return}
  armed=0;Object.assign(S,{coins:0,up:{w:0,a:0,c:0},stars:Array(35).fill(0),seen:[],day:'',dayN:0,flv:1,pos:null,chest:{},q:{},xp:0,pets:[],pet:null});save();$('wipe').textContent='Reset adventure';$('wipeMsg').textContent='The adventure was reset.';render()});
 $('certName').addEventListener('input',e=>{S.name=e.target.value.slice(0,40);save()});

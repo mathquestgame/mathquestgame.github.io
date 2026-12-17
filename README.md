@@ -16,7 +16,7 @@ Play it at https://mathquestgame.github.io
 - **Free practice:** endless mode with teacher-chosen topics
 - **Class codes:** teachers create a class and share a 6-character code; students join with a nickname, and a class dashboard shows each student's Sigils, stars, accuracy, weakest topic and last played date
 - **25 topics:** from adding and telling time to quadratics, trig and logarithms
-- **Privacy:** no accounts and no personal data; progress stays in the browser, and save codes move it between devices
+- **Privacy:** no accounts and no personal data; progress stays in the browser, and save codes move it between devices (grade, gear, stars, coins and pets; older codes still work)
 
 ## Play
 
