@@ -62,3 +62,5 @@ Supabase pauses free projects after about a week with no activity. If class feat
 ## Credits
 
 All art is CC0 (public domain): base character and animations from Quaternius (Universal Animation Library), ground textures and sky from Poly Haven. The 3D engine is three.js (MIT).
+
+When you change any of the script files, raise the `?v=` number in `index.html` and `world3d.js` so browsers fetch the new version.

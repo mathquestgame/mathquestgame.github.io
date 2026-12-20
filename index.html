@@ -1254,7 +1254,7 @@ const W3={mod:null,api:null,loading:null,fail:0};
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))Object.assign(window,{__W3:W3,__T:{rpc,save,doSync,get S(){return S},enterArea,go,interact,area,startStage,unlocked}});
 const MQ={get S(){return S},ensureArea,nearest,what,interact,free,cleared,unlocked,blocked,gateOpen,itemOn,monOf,WORLDS,nodeTopic,bossTopics,qMark,gk,DL,closeDlg,modal,closeModal,toast,sfx,save,renderCoins,maxHp,dmg,pp,pet,lvl,go,playScene,LORE,ART,ARMC,WPC,API,PUB,rpc,em,esc,qEv,gainXp,makeQ,qHtml,gradeQ,award3d,foeHit,Wd};
 const start3d=()=>{if(W3.api)return Promise.resolve(W3.api);if(W3.loading)return W3.loading;$('w3load').hidden=false;
- W3.loading=import('./world3d.js').then(m=>{W3.mod=m;return m.init(MQ,$('wv'))}).then(api=>{W3.api=api;$('w3load').hidden=true;return api}).catch(err=>{console.error(err);W3.fail=1;$('w3load').hidden=true;W3.loading=null;toast('The 3D world could not load here, so the classic map is shown.');renderWorld();throw err});return W3.loading};
+ W3.loading=import('./world3d.js?v=5').then(m=>{W3.mod=m;return m.init(MQ,$('wv'))}).then(api=>{W3.api=api;$('w3load').hidden=true;return api}).catch(err=>{console.error(err);W3.fail=1;$('w3load').hidden=true;W3.loading=null;toast('The 3D world could not load here, so the classic map is shown.');renderWorld();throw err});return W3.loading};
 /* input */
 const KEYS={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d'};
 addEventListener('keydown',e=>{if(S.view!=='map'||!$('modal').hidden||e.target.closest('input,textarea,select'))return;const k=KEYS[e.key];

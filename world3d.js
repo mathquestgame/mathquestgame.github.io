@@ -5,9 +5,9 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import * as FX from './fx.js';
-import {dress,sway} from './gear.js';
-import {initParty} from './party.js';
+import * as FX from './fx.js?v=5';
+import {dress,sway} from './gear.js?v=5';
+import {initParty} from './party.js?v=5';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 const TS=2;// metres per map tile
@@ -79,11 +79,11 @@ const cvTex=(w,hh,draw)=>{const c=document.createElement('canvas');c.width=w;c.h
 function inst(geo,m,list){const im=new THREE.InstancedMesh(geo,m,Math.max(1,list.length));im.count=list.length;im.castShadow=true;im.receiveShadow=true;list.forEach((mx,i)=>im.setMatrixAt(i,mx));return im}
 const M4=(x,y,z,s,ry=0,sy=s)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),new THREE.Vector3(s,sy,s));
 
-const live=[];
+const live=[];let calm=0;
 let ridge=null,dome=null,mote=null,pool=null,PP=null,shake=0;
 const SUN=new THREE.Vector3(14,26,10);
 function buildArea(A){if(props){scene.remove(props);props.traverse(o=>{if(o.geometry)o.geometry.dispose()})}props=new THREE.Group();scene.add(props);
- live.length=0;const th=TH[A.id]||TH.hub,f=rnd(911+(A.wi+2)*31),g=A.g,Wd=A.w,Hd=A.h,at=(x,y)=>x<0||y<0||x>=Wd||y>=Hd?'#':g[y][x];
+ live.length=0;calm=performance.now()+6000;const th=TH[A.id]||TH.hub,f=rnd(911+(A.wi+2)*31),g=A.g,Wd=A.w,Hd=A.h,at=(x,y)=>x<0||y<0||x>=Wd||y>=Hd?'#':g[y][x];
  SUN.set(...th.dir).normalize().multiplyScalar(34);scene.environment=envMap;scene.environmentIntensity=th.env;scene.fog=new THREE.Fog(th.fog,th.near,th.far);scene.background=new THREE.Color(th.fog);
  for(const o of[ridge,dome,mote])if(o)scene.remove(o);dome=FX.sky({...th.skyc,dir:SUN,sun:th.sun});scene.add(dome);ridge=null;{ridge=FX.ridges(31+A.wi*7,Wd/2*TS,Hd/2*TS,th.fog,th.ridge);scene.add(ridge)}
  mote=FX.motes(th.mote,low);scene.add(mote);
@@ -182,7 +182,8 @@ function snapCam(){const p=G.S.pos;camTarget.copy(W(p.x,p.y,1.3));placeCam(1)}
 const camTarget=new THREE.Vector3(),camPos=new THREE.Vector3();
 function placeCam(k){const p=G.S.pos,t=W(p.x,p.y,1.55);camTarget.lerp(t,k);const off=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));let dd=dist;const A=cur&&cur.A,wall=A&&(A.id==="hub"?"Hh":A.id==="w4"?"#":"");if(wall)for(let s=.6;s<dist+.4;s+=.3){const x=Math.floor((camTarget.x+off.x*s)/TS),y=Math.floor((camTarget.z+off.z*s)/TS),c=(A.g[y]||[])[x];if(c&&wall.includes(c)&&camTarget.y+off.y*s<(A.id==="hub"?6:4)){dd=Math.max(1.6,s-.5);break}}camPos.copy(camTarget).addScaledVector(off,dd);cam.position.lerp(camPos,k);cam.lookAt(camTarget)}
 
-function adapt(d){if(document.hidden||d>.3)return;slowT=slowT*.97+d*.03;if(++fastF>90&&slowT>.031&&PR>.6){fastF=0;PR=Math.max(.6,PR*.8);if(PR<.9)PP.cheap();R.setPixelRatio(PR);size()}}
+// loading hiccups do not count: judge speed only after a land has settled
+function adapt(d){if(performance.now()<calm){slowT=.016;fastF=0;return}if(document.hidden||d>.3)return;slowT=slowT*.97+d*.03;if(++fastF>90&&slowT>.031&&PR>.6){fastF=0;PR=Math.max(.6,PR*.8);if(PR<.75)PP.cheap();R.setPixelRatio(PR);size()}}
 const farOff2=r=>{const p=G.S.pos,far=Math.hypot(r.g.position.x-p.x*TS,r.g.position.z-p.y*TS)>(low?34:48);r.c.o.visible=!far;return far};
 const farOff=o=>{const a=o.position,p=G.S.pos,far=Math.hypot(a.x-p.x*TS,a.z-p.y*TS)>(low?34:48);o.visible=!far;return far};
 function loop(){const raw0=clock.getDelta();adapt(raw0);const raw=Math.min(.05,raw0);if(!running)return;const paused=G.DL.on||!document.getElementById('modal').hidden||document.hidden;const dt=paused?0:raw*(cast?.06:slow);const hd=paused||cast?0:raw;
