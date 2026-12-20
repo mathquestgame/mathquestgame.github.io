@@ -79,10 +79,11 @@ const cvTex=(w,hh,draw)=>{const c=document.createElement('canvas');c.width=w;c.h
 function inst(geo,m,list){const im=new THREE.InstancedMesh(geo,m,Math.max(1,list.length));im.count=list.length;im.castShadow=true;im.receiveShadow=true;list.forEach((mx,i)=>im.setMatrixAt(i,mx));return im}
 const M4=(x,y,z,s,ry=0,sy=s)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),new THREE.Vector3(s,sy,s));
 
+const live=[];
 let ridge=null,dome=null,mote=null,pool=null,PP=null,shake=0;
 const SUN=new THREE.Vector3(14,26,10);
 function buildArea(A){if(props){scene.remove(props);props.traverse(o=>{if(o.geometry)o.geometry.dispose()})}props=new THREE.Group();scene.add(props);
- const th=TH[A.id]||TH.hub,f=rnd(911+(A.wi+2)*31),g=A.g,Wd=A.w,Hd=A.h,at=(x,y)=>x<0||y<0||x>=Wd||y>=Hd?'#':g[y][x];
+ live.length=0;const th=TH[A.id]||TH.hub,f=rnd(911+(A.wi+2)*31),g=A.g,Wd=A.w,Hd=A.h,at=(x,y)=>x<0||y<0||x>=Wd||y>=Hd?'#':g[y][x];
  SUN.set(...th.dir).normalize().multiplyScalar(34);scene.environment=envMap;scene.environmentIntensity=th.env;scene.fog=new THREE.Fog(th.fog,th.near,th.far);scene.background=new THREE.Color(th.fog);
  for(const o of[ridge,dome,mote])if(o)scene.remove(o);dome=FX.sky({...th.skyc,dir:SUN,sun:th.sun});scene.add(dome);ridge=null;{ridge=FX.ridges(31+A.wi*7,Wd/2*TS,Hd/2*TS,th.fog,th.ridge);scene.add(ridge)}
  mote=FX.motes(th.mote,low);scene.add(mote);
@@ -133,8 +134,9 @@ function buildArea(A){if(props){scene.remove(props);props.traverse(o=>{if(o.geom
  if(A.id==='hub')for(const[x,z]of[[9.6,3.6],[19.4,3.6],[9.6,10.4],[19.4,10.4],[13.6,12],[15.4,10.6]])props.add(FX.lamp(x*TS,z*TS));
  if(A.id==='w1'||A.id==='w2'){let n=0;for(const[x,y,,e]of tiles)if(e&&f()<.05&&n++<16)props.add(FX.lamp((x+.5)*TS,(y+.5)*TS))}
  const tiles3=FX.tile(props,low?28:36);cur={A,th,id:A.id,ents:new Map(),wat,tiles:tiles3,lamps:props.children.filter(o=>o.userData.lamp),fr:0};for(const e of A.ents)buildEnt(e);
- ens.forEach(e=>scene.remove(e.c.o));ens=[];for(const r of A.roam)if(!r.dead)addRoamer(r);addElite(A);pool.adopt(scene)}
-const live=[];
+ ens.forEach(e=>scene.remove(e.c.o));ens=[];for(const r of A.roam)if(!r.dead)addRoamer(r);addElite(A);pool.adopt(scene);
+ // open on the best view: the square in Haven, the road ahead elsewhere
+ yaw=A.id==='hub'?.25:-.75;pitch=.36;H.face=A.id==='hub'?Math.PI:Math.PI/2}
 // a bright arc that follows the blade
 function slash(){const g=new THREE.RingGeometry(.75,1.55,28,1,-1.15,2.3);const c=new Float32Array(g.attributes.position.count*4),n=29;for(let i=0;i<c.length/4;i++){const t=(i%n)/(n-1),o=i>=n?1:0;c.set([1,1,1,(1-t)*(o?.75:.08)],i*4)}g.setAttribute('color',new THREE.BufferAttribute(c,4));g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:new THREE.Color(G.WPC[G.S.up.w]).multiplyScalar(1.6),vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));const p=G.S.pos;m.position.copy(W(p.x,p.y,1.15));m.rotation.set(.22,H.face-Math.PI/2,0,'YXZ');scene.add(m);arcs.push({m,t:.26})}
 let arcs=[];
@@ -194,7 +196,7 @@ function loop(){const raw0=clock.getDelta();adapt(raw0);const raw=Math.min(.05,r
  const p=G.S.pos;{const g=W(Math.round(p.x),Math.round(p.y));sun.position.copy(g).add(SUN);sun.target.position.copy(g)}
  if(props.userData.n!==cur.ents.size*1e3+ens.length){props.userData.n=cur.ents.size*1e3+ens.length;pool.adopt(scene)}
  placeCam(1-Math.pow(.0001,raw));if(shake>0){shake=Math.max(0,shake-raw*2.2);cam.position.x+=Math.sin(T0*71)*shake*.16;cam.position.y+=Math.sin(T0*93)*shake*.12}
- FX.time.value=T0;if(cur.wat)cur.wat.uniforms.t.value=T0;mote.material.uniforms.ctr.value.copy(camTarget);mote.material.uniforms.px.value=box.clientHeight*PR;dome.position.copy(cam.position);{const c=R.domElement;FX.view.value.set(c.width,c.height,cam.position.distanceTo(camTarget))}{const c=hero.o.position,lim=cur.id==='hub'?1e3:Math.min(cur.th.far*1.05,low?58:130);for(const t of cur.tiles){const s=t.boundingSphere;t.visible=Math.hypot(s.center.x-c.x,s.center.z-c.z)-s.radius<(t.userData.max||lim)}for(const l of cur.lamps)l.visible=Math.hypot(l.position.x-c.x,l.position.z-c.z)<(low?32:55);sun.shadow.needsUpdate=cur.fr++%(low?3:2)===0}for(const o of live)o.rotation.y+=raw*.8;updateArcs(raw);pool.update(hero.o.position,T0);PP.render();updateFloat();
+ FX.time.value=T0;if(cur.wat)cur.wat.uniforms.t.value=T0;mote.material.uniforms.ctr.value.copy(camTarget);mote.material.uniforms.px.value=box.clientHeight*PR;dome.position.copy(cam.position);{const c=R.domElement;FX.view.value.set(c.width,c.height,cam.position.distanceTo(camTarget))}{const c=hero.o.position,lim=cur.id==='hub'?1e3:Math.min(cur.th.far*1.05,low?58:130);for(const t of cur.tiles){const s=t.boundingSphere;t.visible=Math.hypot(s.center.x-c.x,s.center.z-c.z)-s.radius<(t.userData.max||lim)}for(const l of cur.lamps)l.visible=Math.hypot(l.position.x-c.x,l.position.z-c.z)<(low?32:55);sun.shadow.needsUpdate=cur.fr++%(low?3:2)===0}for(const o of live){o.rotation.y+=raw*.8;const g=o.parent.position,n=Math.hypot(cam.position.x-g.x,cam.position.z-g.z)>5.5;for(const q of o.parent.children)if(q===o||q.isSprite)q.visible=n}updateArcs(raw);pool.update(hero.o.position,T0);PP.render();updateFloat();
  if(!paused){const nb=G.nearest(A);G.Wd.near=nb;const pr=document.getElementById('prompt');if(nb&&!cast){pr.innerHTML=`<kbd>E</kbd> ${G.what(nb)}`;pr.hidden=false;ui.actB.hidden=false}else{pr.hidden=true;ui.actB.hidden=true}}
  if(performance.now()-lastRegen>1000){lastRegen=performance.now();if(!fight&&!ens.some(e=>e.st==='chase'||e.st==='wind')&&hero.hp<G.maxHp()&&!dead){hero.hp=Math.min(G.maxHp(),hero.hp+Math.ceil(G.maxHp()*.08));hudHero()}if(Math.random()<.2)G.save()}}
 const turnTo=(o,a,k)=>{let d=a-o.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));o.rotation.y+=d*Math.min(1,k)};
