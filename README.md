@@ -27,7 +27,7 @@ The 3D world needs a web server (browsers block it when the file is opened direc
 
 ## Edit
 
-The rules, questions, story and 2D map are in `index.html`. `world3d.js` is the 3D world and combat, `gear.js` dresses the characters, and `party.js` handles class parties. In `index.html`:
+The rules, questions, story and 2D map are in `index.html`. `world3d.js` is the 3D world and combat, `fx.js` makes the skies, trees, buildings, water, particles and final image, `gear.js` dresses the characters, and `party.js` handles class parties. In `index.html`:
 
 - `BANDS`: the problem generators. Each topic has a `g(d)` function that returns a question for difficulty `d` (1 to 5) and a `std` label for its standard.
 - `WORLDS`: world names, colors, scenery, monsters and bosses.

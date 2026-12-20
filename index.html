@@ -301,6 +301,14 @@ kbd{display:inline-block;min-width:1.6em;padding:0 5px;border:1px solid #6b5326;
 .pbtn3,.phud3{display:none}#wv.w3 #hud{right:130px}#wv.w3 .pbtn3{display:block;position:absolute;top:12px;right:12px;z-index:5;min-height:40px;padding:6px 16px;border-radius:99px;font-weight:800;background:rgba(20,16,28,.85);color:#ffe2a8;border:1px solid #d4a24c}
 #wv.w3 .phud3:not([hidden]){display:block;position:absolute;top:60px;right:12px;z-index:3;margin:0;padding:0;list-style:none;width:150px}.phud3 li{margin-bottom:6px;color:#fff;font-size:14px;text-shadow:0 1px 3px #000}.phud3 i{display:block;height:7px;border-radius:9px;background:rgba(0,0,0,.6);overflow:hidden}.phud3 u{display:block;height:100%;background:#4fbf7f}.phud3 small{color:#e6dcff}
 .plist{list-style:none;margin:8px 0;padding:0}.plist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.plist span{color:var(--muted);flex:1}
+/* the 3D world fills the window */
+#vMap:has(#wv.w3){padding:0 0 18px}#vMap:has(#wv.w3)>.wrap{max-width:none}#vMap:has(#wv.w3) .note{margin-inline:max(16px,2vw)}
+#wv.w3{border-radius:0;border-width:0 0 1px}#wv.w3 #cv3{height:calc(100vh - var(--top3,170px));height:calc(100dvh - var(--top3,170px));min-height:420px}
+body:has(#vMap:not([hidden]) #wv.w3) header.band{padding-block:6px}body:has(#vMap:not([hidden]) #wv.w3) h1{font-size:clamp(22px,2.6vw,30px)}body:has(#vMap:not([hidden]) #wv.w3) .tabs.band{padding-block:0}body:has(#vMap:not([hidden]) #wv.w3) header .seg button,body:has(#vMap:not([hidden]) #wv.w3) .coin{min-height:36px;padding-block:2px;font-size:15px}
+#wv.w3.full{position:fixed;inset:0;z-index:20;border:0}#wv.w3.full #cv3{height:100%;min-height:0}body:has(#wv.w3.full){overflow:hidden}
+#fullBtn{display:none}#wv.w3 #fullBtn{display:block;position:absolute;top:12px;right:104px;z-index:5;min-height:40px;padding:6px 14px;border-radius:99px;font-weight:800;background:rgba(20,16,28,.85);color:#f2e6c8;border:1px solid #6b5326}#wv.w3 #hud{right:230px!important}
+#wv.w3::after{content:"";position:absolute;inset:0 0 auto 0;height:90px;background:linear-gradient(rgba(6,4,10,.5),transparent);pointer-events:none;z-index:0}#wv.w3 #hud{z-index:1}
+@media(max-width:600px){body:has(#vMap:not([hidden]) #wv.w3) header .wrap{gap:4px}body:has(#vMap:not([hidden]) #wv.w3) header .hr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}body:has(#vMap:not([hidden]) #wv.w3) header .hr>*{flex:none}body:has(#vMap:not([hidden]) #wv.w3) header .seg{flex-wrap:nowrap}#wv.w3 #cv3{min-height:380px}#wv.w3 #fullBtn{right:92px;padding:6px 10px}#wv.w3 #hud{right:190px!important}}
 .gfxrow select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 8px;margin-left:6px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
@@ -324,6 +332,7 @@ kbd{display:inline-block;min-width:1.6em;padding:0 5px;border:1px solid #6b5326;
       <div id="prompt" hidden></div>
       <div id="pad2" aria-hidden="true"><span></span><button type="button" data-d="u" tabindex="-1">▲</button><span></span><button type="button" data-d="l" tabindex="-1">◀</button><span></span><button type="button" data-d="r" tabindex="-1">▶</button><span></span><button type="button" data-d="d" tabindex="-1">▼</button><span></span></div>
       <button type="button" id="actBtn" class="go" hidden></button>
+      <button type="button" id="fullBtn" aria-pressed="false">Full screen</button>
       <div id="dlg" hidden aria-live="polite"></div>
       <div id="w3load" hidden>Loading the realm…</div>
     </div>
@@ -1141,7 +1150,11 @@ const draw=(A,time)=>{const dpr=devicePixelRatio||1,cw=cvs.clientWidth,chh=cvs.c
  const n=Wd.near,pr=$('prompt'),ab=$('actBtn');if(n){const tx=what(n);if(pr.dataset.t!==tx){pr.dataset.t=tx;pr.innerHTML=`<kbd>E</kbd> ${tx}`;ab.textContent=tx}pr.hidden=false;ab.hidden=false}else{pr.hidden=true;ab.hidden=true}};
 const frame=ts=>{Wd.raf=0;if(S.view!=='map')return;const A=area(S.pos.a),dt=Math.min(.05,Wd.last?(ts-Wd.last)/1000:0);Wd.last=ts;update(A,dt);if(S.view!=='map')return;draw(A,ts/1000);Wd.raf=requestAnimationFrame(frame)};
 const hud=A=>{const tot=S.stars.reduce((a,b)=>a+b,0),cr=WORLDS.filter((w,i)=>cleared(i*7+6)).length;$('hArea').textContent=A.id==='hub'?'Haven':WORLDS[A.wi].name;renderTrack();pumpToast();$('hInfo').textContent=A.id==='hub'?`Sigils ${cr} of 5 · Stars ${tot} of 105`:`Stars here ${S.stars.slice(A.wi*7,A.wi*7+7).reduce((a,b)=>a+b,0)} of 21`};
-const renderWorld=()=>{const A=ensureArea();hud(A);const use3=can3d()&&!W3.fail;$('wv').classList.toggle('w3',use3);$('cv').hidden=use3;if(use3){if(Wd.raf){cancelAnimationFrame(Wd.raf);Wd.raf=0}if(!DL.on)closeDlg();start3d().then(a=>{if(S.view==='map')a.show()}).catch(()=>{});return}if(W3.api)W3.api.hide();if(!DL.on)closeDlg();Wd.grace=Math.max(Wd.grace,1.2);Wd.keys={};if(!Wd.raf){Wd.last=0;Wd.raf=requestAnimationFrame(frame)}};
+{const wv=$('wv'),fb=$('fullBtn'),set=on=>{wv.classList.toggle('full',on);fb.textContent=on?'Exit':'Full screen';fb.setAttribute('aria-pressed',on)};
+ fb.onclick=()=>{const on=!wv.classList.contains('full');set(on);fb.blur();const d=document.documentElement;try{if(on&&d.requestFullscreen)d.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}};
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)set(false)});
+ const top3=()=>{const t=wv.getBoundingClientRect().top+scrollY;if(!wv.classList.contains('full')&&t>0)wv.style.setProperty('--top3',Math.round(Math.min(t,innerHeight*.4))+'px')};new ResizeObserver(top3).observe(document.querySelector('header'));addEventListener('resize',top3);window.top3=top3}
+const renderWorld=()=>{setTimeout(window.top3);const A=ensureArea();hud(A);const use3=can3d()&&!W3.fail;$('wv').classList.toggle('w3',use3);$('cv').hidden=use3;if(use3){if(Wd.raf){cancelAnimationFrame(Wd.raf);Wd.raf=0}if(!DL.on)closeDlg();start3d().then(a=>{if(S.view==='map')a.show()}).catch(()=>{});return}if(W3.api)W3.api.hide();if(!DL.on)closeDlg();Wd.grace=Math.max(Wd.grace,1.2);Wd.keys={};if(!Wd.raf){Wd.last=0;Wd.raf=requestAnimationFrame(frame)}};
 
 /* side quests */
 const QUESTS=[
