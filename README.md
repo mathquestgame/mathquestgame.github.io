@@ -5,7 +5,7 @@ A free math adventure game for students from Grade 2 through high school, in a d
 Play it at https://mathquestgame.github.io
 
 - **Explore in 3D:** run through the hub town of Haven and five lands. WASD or arrows to move, Shift to sprint, Space to roll, J or click for the sword, F to cast, E to talk, drag to turn the camera. Phones get a joystick and buttons. Older devices can use low graphics or the classic 2D map
-- **Action combat:** foes chase and strike in real time, and red rings show where a blow will land. Answering a math question casts a spell; time slows while you work it out
+- **Action combat:** foes chase and strike in real time, and red rings show where a blow will land. Answering a math question casts a spell; time slows while you work it out. A correct spell also breaks a guardian's ward for three sword strikes
 - **Class parties:** 2 to 4 classmates team up to defeat the champion of each land. Nicknames and preset messages only, no typed chat
 - **Adaptive difficulty:** each skill moves between levels 1 and 5 as you answer, and weaker skills come up more often
 - **Adventure:** 5 lands, 30 guardians and 5 bosses, with story scenes and an ending certificate. Guardians block the path until beaten, and a sealed gate guards each boss

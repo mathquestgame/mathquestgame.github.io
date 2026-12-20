@@ -32,7 +32,7 @@ export function initParty(G,w,box){
    w.moveOther(id,{x,y,a:d.a,f:num(d.f,-10,10)||0,n:String(d.m||'')});
    if(d.e&&authority(d.a)===id)w.netElite(d.a,d.e);drawHud();if(o.fresh){o.fresh=0;draw()}return}
   if(!mem.has(id))return;const o=mem.get(id);
-  if(ev==='h'){const dm=num(d.d,1,90);if(dm&&o.a===G.S.pos.a)w.netHit(Math.round(dm),authority(o.a)===me)}
+  if(ev==='h'){const dm=num(d.d,1,90);if(dm&&o.a===G.S.pos.a)w.netHit(Math.round(dm),authority(o.a)===me,!!d.s)}
   else if(ev==='k'){if(o.a===G.S.pos.a)w.netKill()}
   else if(ev==='q'){const t=SAY[d.q|0];if(t&&performance.now()-(o.q||0)>700){o.q=performance.now();w.say(id,t)}}}
  function drop(id){const o=mem.get(id);if(!o)return;mem.delete(id);w.dropOther(id);G.toast(`${o.n} left the party`);draw()}
