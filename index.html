@@ -147,6 +147,7 @@ label{display:block;font-weight:800;margin-bottom:6px}
 .code{font:800 22px/1.3 ui-monospace,Consolas,monospace;background:var(--bg);border:2px dashed var(--line);border-radius:6px;padding:10px 14px;margin:8px 0;overflow-wrap:anywhere}
 #loadCode{font-size:17px;flex:1;min-width:200px}
 .rep{display:grid;gap:10px}
+.focusbox{background:#2a2113;border:1px solid #6b5326;border-radius:10px;padding:10px 14px}.focusbox .ghost{min-height:34px;margin-left:8px;font-size:14px}.focused{margin:26px 0 8px;padding-top:6px}.fxtag{color:#ffd25a;font-weight:800}
 .skwrap{border:1px solid var(--line);border-radius:10px;max-height:70vh}.skt{border-collapse:separate;border-spacing:0;font-size:14px;width:auto;min-width:100%}
 .skt th,.skt td{border-bottom:1px solid var(--line);padding:6px 8px;white-space:nowrap}.skt thead th{position:sticky;top:0;background:var(--panel);z-index:2;vertical-align:bottom;text-align:center;font-size:13px;color:var(--ink)}
 .skt thead th span{display:block;max-width:7.5em;white-space:normal;line-height:1.15}.skt thead th small{display:block;color:var(--muted);font-weight:600;font-size:11px;margin-top:2px}
@@ -397,6 +398,7 @@ body:has(#vMap:not([hidden]) #wv.w3) header.band{padding-block:6px}body:has(#vMa
         <p class="big">You're in <b id="inName"></b> as <b id="inNick"></b>.</p>
         <p>Your stars, Sigils and practice results are shared with your teacher after each battle.</p>
         <p class="note" id="syncMsg"></p>
+        <p class="focusbox" id="focusMsg" hidden></p>
         <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="syncNow">Sync now</button><button type="button" class="ghost" id="leaveCls">Leave class</button></div>
       </div>
       <p class="note" id="joinMsg"></p>
@@ -447,6 +449,7 @@ body:has(#vMap:not([hidden]) #wv.w3) header.band{padding-block:6px}body:has(#vMa
     <h2>How Math Quest works</h2>
     <ul class="howto">
       <li><b>Explore in 3D</b>Students run through Haven and five lands, dodge and roll in real-time battles, and answer a math question to cast each spell. Time slows while they work it out. On older computers, choose low graphics or the classic 2D map under the game.</li>
+      <li><b>Class focus</b>On your class dashboard, pick skills and an end date. Until then, your students' spells and practice lean toward those skills, and each focus question is marked.</li>
       <li><b>Standards and difficulty</b>45 skills are matched to Common Core standards, shown on each skill card in the Quest log, and in the Skills by standard table on your class dashboard. Many questions are word problems. Each skill gets harder or easier from level 1 to 5 as a student answers.</li>
       <li><b>Class parties</b>Students in the same class can team up, 2 to 4 at a time, to defeat the champion of each land. They see only nicknames and preset messages. There is no typed chat.</li>
       <li><b>5 worlds, 35 stages</b>Each guardian practises one topic at the chosen grade level. Each world's boss mixes all of that world's topics.</li>
@@ -773,7 +776,7 @@ const newQ=()=>{const b=S.b,L=b.mode==='free'?on():b.boss||b.mode==='skirm'?boss
 const fb=(m,c='',h='')=>{const e=$('fb');e.className=c;e.textContent=m;if(h){const s=document.createElement('small');s.textContent=h;e.append(s)}};
 const renderBars=()=>{const b=S.b;$('hpBar').style.width=(b.hp/maxHp()*100)+'%';$('mBar').style.width=(b.mhp/b.mmax*100)+'%';$('mName').textContent=b.mon[0];$('hpTxt').textContent=`${b.hp} / ${maxHp()}`;$('mTxt').textContent=`${b.mhp} / ${b.mmax}`;$('lvMe').textContent='Lv '+lvl();$('lvFoe').textContent='Lv '+foeLv(b)};
 const renderStats=()=>{const b=S.b;$('sc').textContent=b.earned;$('st').textContent=b.streak;$('lv').textContent=`${b.right} of ${b.tries}`};
-const renderQ=()=>{const c=S.b.cur,t=band().topics.find(x=>x.id===c.t);$('meta').textContent=`${t?t.name:''} · difficulty ${'★'.repeat(c.d)}`;$('p').textContent=c.p||'';$('q').innerHTML=c.q;$('pic').innerHTML=c.pic||'';$('next').hidden=!c.done;$('skip').hidden=!!c.done};
+const renderQ=()=>{const c=S.b.cur,t=band().topics.find(x=>x.id===c.t);$('meta').innerHTML=`${t?esc(t.name):''} · difficulty ${'★'.repeat(c.d)}${c.fx?' · <span class="fxtag">Class focus</span>':''}`;$('p').textContent=c.p||'';$('q').innerHTML=c.q;$('pic').innerHTML=c.pic||'';$('next').hidden=!c.done;$('skip').hidden=!!c.done};
 const renderBanner=()=>{const bn=S.b&&S.b.banner,el=$('banner');el.hidden=!bn;if(!bn)return;$('bT').textContent=bn.t;$('bS').textContent=bn.s?'★'.repeat(bn.s)+'☆'.repeat(3-bn.s):'';$('bP').textContent=bn.p;$('bA').innerHTML=bn.a.map(([l,a],j)=>`<button type="button" class="${j?'ghost':'go'}" data-act="ban:${a}">${l}</button>`).join('');$('bA').querySelector('button')?.focus()};
 
 const anim=(el,k,ms)=>still||!el||!el.animate?null:el.animate(k,{duration:ms,easing:'ease-out'});
@@ -816,7 +819,7 @@ const renderCert=()=>{$('certName').value=S.name||'';$('cBand').textContent=band
 
 /* ---------- classes (Supabase) ---------- */
 const API='https://wbukoxetghfaghqfouyq.supabase.co/rest/v1/rpc/',PUB='sb_publishable_8azPkTdi-CFJz4Z3CsTIOw_NC9x94nW';
-const ERR={no_party:"That party has ended. Pick another one or start your own.",party_full:"That party is full (4 players).",many_parties:"Your class has too many parties open. Join one instead.",bad_code:"No class has that code. Check it with your teacher.",bad_nick:"Use 1 to 20 letters or numbers for your nickname.",nick_taken:"Someone in this class already has that nickname. Try adding a letter or number.",class_full:"This class is full (100 students).",bad_key:"That teacher key doesn't match any class. Check each letter and number.",bad_name:"Give the class a name of 1 to 40 characters.",full:"New classes can't be created right now. Try again later.",not_found:"You're no longer in that class. Your teacher may have removed you or deleted the class.",network:"Couldn't reach the class server. Check your internet connection and try again. Class features work on the website version of Math Quest."};
+const ERR={bad_data:"That could not be saved. Pick at least one skill and an end date within 3 months.",no_party:"That party has ended. Pick another one or start your own.",party_full:"That party is full (4 players).",many_parties:"Your class has too many parties open. Join one instead.",bad_code:"No class has that code. Check it with your teacher.",bad_nick:"Use 1 to 20 letters or numbers for your nickname.",nick_taken:"Someone in this class already has that nickname. Try adding a letter or number.",class_full:"This class is full (100 students).",bad_key:"That teacher key doesn't match any class. Check each letter and number.",bad_name:"Give the class a name of 1 to 40 characters.",full:"New classes can't be created right now. Try again later.",not_found:"You're no longer in that class. Your teacher may have removed you or deleted the class.",network:"Couldn't reach the class server. Check your internet connection and try again. Class features work on the website version of Math Quest."};
 const rpc=async(fn,args)=>{let r;try{r=await fetch(API+fn,{method:'POST',headers:{apikey:PUB,'Content-Type':'application/json'},body:JSON.stringify(args)})}catch(e){throw new Error('network')}const j=await r.json().catch(()=>null);if(!r.ok){const m=String(j&&j.message||'').match(/MQ:(\w+)/);throw new Error(m?m[1]:'network')}return j};
 const em=e=>ERR[e.message]||ERR.network;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -825,10 +828,11 @@ const ago=iso=>{const d=Math.floor((Date.now()-new Date(iso))/864e5);return d<1?
 const syncData=()=>({v:1,band:S.band,cr:WORLDS.filter((w,i)=>cleared(i*7+6)).length,st:S.stars.reduce((a,b)=>a+b,0),stars:S.stars.join(''),coins:S.coins,up:[S.up.w,S.up.a,S.up.c],flv:S.flv,stats:S.stats,sk:Object.fromEntries(Object.entries(S.sk||{}).filter(([k,v])=>ALLT[k]&&v>=1&&v<=5).map(([k,v])=>[k,Math.round(v*10)/10]))});
 let syncT=0;
 const syncSoon=()=>{if(!S.cls)return;clearTimeout(syncT);syncT=setTimeout(doSync,1200)};
-const doSync=async()=>{const c=S.cls;if(!c)return;try{await rpc('mq_sync',{p_student:c.sid,p_key:c.skey,p_data:syncData()});c.last=new Date().toISOString();c.err=0}catch(e){if(e.message==='not_found'){S.cls=null;S.clsNote=ERR.not_found}else c.err=1}save();if(S.view==='class')renderClass()};
+const doSync=async()=>{const c=S.cls;if(!c)return;try{const sr=await rpc('mq_sync',{p_student:c.sid,p_key:c.skey,p_data:syncData()});c.focus=sr&&sr.focus&&typeof sr.focus==='object'?sr.focus:null;c.last=new Date().toISOString();c.err=0}catch(e){if(e.message==='not_found'){S.cls=null;S.clsNote=ERR.not_found}else c.err=1}save();if(S.view==='class')renderClass()};
 
 const renderClass=()=>{const c=S.cls;$('joinBox').hidden=!!c;$('inBox').hidden=!c;
  if(c){$('inName').textContent=c.name;$('inNick').textContent=c.nick;$('syncMsg').textContent=c.err?'Not shared yet. Math Quest will try again after your next battle.':c.last?`Last shared with your teacher: ${new Date(c.last).toLocaleString()}`:'Sharing your progress…'}
+ {const f=c&&c.focus,F=focusOn(),fm=$('focusMsg');fm.hidden=!f;if(f){const B=BANDS.find(b=>b.id===f.band),nm=(B?B.topics:[]).filter(t=>f.t.includes(t.id)).map(t=>t.name).join(', '),end=fDay(f);fm.innerHTML=F?`<b>Your teacher's focus</b> ${esc(nm)}, until ${(d=>d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))(end)}. Spells will ask these skills more often.`:end&&end<new Date()?`Your teacher's last focus (${esc(nm)}) has ended.`:`<b>Your teacher's focus</b> is for ${esc(B?B.name:'another level')}: ${esc(nm)}. Switch to ${esc(B?B.name:'that level')} at the top to practise it.`}}
  $('joinMsg').textContent=S.clsNote||'';
  $('myCls').innerHTML=S.tcls.map((t,i)=>`<button type="button" aria-pressed="true" data-act="tcls:${i}">${esc(t.name)} · ${esc(t.code)}</button>`).join('');
  renderDash()};
@@ -838,6 +842,15 @@ const stuRow=s=>{const d=s.data&&typeof s.data==='object'?s.data:{},b=BANDS.find
 // one row per student, one column per skill: level 1 to 5 and accuracy
 const skCell=(d,k)=>{const st=d.stats&&Array.isArray(d.stats[k])?d.stats[k]:null,n=st?+st[0]||0:0,r=st?+st[1]||0:0,lv=d.sk&&+d.sk[k];if(!n)return null;const L=lv>=1&&lv<=5?lv:null;return{n,r,acc:Math.round(r/n*100),L}};
 const skTone=c=>!c?'':c.n<3?'few':c.acc<60?'low':c.acc>=80?'high':'mid';
+const isoDay=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+const focusView=D=>{const f=D.focus,cnt={};for(const s of D.students){const b=s.data&&s.data.band;if(b)cnt[b]=(cnt[b]||0)+1}
+ if(!D.fe){const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];const live=f&&fDay(f)&&fDay(f)>=new Date();D.fe={band:live?f.band:top||S.band,t:new Set(live?f.t:[]),until:live?f.until:isoDay(new Date(Date.now()+7*864e5))}}
+ const E=D.fe,B=BANDS.find(b=>b.id===E.band)||BANDS[0],fb=f&&BANDS.find(b=>b.id===f.band),end=f&&fDay(f),live=end&&end>=new Date(),names=f&&fb?fb.topics.filter(t=>f.t.includes(t.id)).map(t=>t.name).join(', '):'';
+ return`<div class="focused"><h3 id="fH">Class focus</h3><p class="note">Pick skills for the class to work on. Until the end date, students at that level get these skills in about 6 of every 10 spells and practice questions (fewer in a guardian's own stage), and the questions are marked "Class focus". It reaches each student the next time their progress saves, after a battle.</p>
+ ${f?`<p class="focusbox">${live?'<b>Now:</b> ':'<b>Ended:</b> '}${esc(names)} for ${esc(fb?fb.name:'')}, until ${(d=>d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))(end)}. <button type="button" class="ghost" data-act="fclear">Clear focus</button></p>`:'<p class="focusbox">No focus set. Students get a mix of their level\'s skills.</p>'}
+ <div class="seg" role="group" aria-label="Level for the focus" style="margin:10px 0">${BANDS.map(b=>`<button type="button" aria-pressed="${b.id===B.id}" data-act="fband:${b.id}">${esc(b.name)}${cnt[b.id]?` (${cnt[b.id]})`:''}</button>`).join('')}</div>
+ <div class="chips" role="group" aria-label="Focus skills">${B.topics.map(t=>`<button type="button" aria-pressed="${E.t.has(t.id)}" data-act="ftog:${t.id}" title="${esc(t.std||'')}">${esc(t.name)}</button>`).join('')}</div>
+ <div class="row" style="margin-top:12px"><label>Until <input type="date" id="fUntil" class="tin" style="display:inline-block;width:auto;margin:0 0 0 6px" value="${E.until}" min="${isoDay(new Date())}" max="${isoDay(new Date(Date.now()+90*864e5))}"></label><button type="button" class="go" data-act="fsave"${E.t.size?'':' disabled'}>${f&&live?'Update focus':'Set focus'}</button><span class="note">${E.t.size} skill${E.t.size===1?'':'s'} picked</span></div></div>`};
 const skillsView=D=>{const by={};for(const s of D.students){const d=s.data&&typeof s.data==='object'?s.data:{};if(BANDS.some(b=>b.id===d.band))(by[d.band]=by[d.band]||[]).push(s)}
  const ids=BANDS.map(b=>b.id).filter(id=>by[id]);if(!ids.length)return'';const sb=ids.includes(D.sb)?D.sb:ids.slice().sort((a,b)=>by[b].length-by[a].length)[0],B=BANDS.find(b=>b.id===sb),L=by[sb];
  const col=B.topics.map(t=>{const cs=L.map(s=>skCell(s.data,sb+':'+t.id)).filter(Boolean),n=cs.reduce((a,c)=>a+c.n,0),r=cs.reduce((a,c)=>a+c.r,0),lv=cs.filter(c=>c.L).map(c=>c.L);return{n,acc:n?Math.round(r/n*100):null,L:lv.length?lv.reduce((a,b)=>a+b,0)/lv.length:null,k:cs.length}});
@@ -855,11 +868,14 @@ const renderDash=()=>{const D=S.dash,el=$('dash');el.hidden=!D;if(!D)return;cons
  el.innerHTML=`<div class="dh"><div><h2>${esc(D.name)}</h2><p>Class code for students: <span class="code">${esc(D.code)}</span></p><p class="note">${rows.length} student${rows.length===1?'':'s'} · updated at ${new Date(D.at).toLocaleTimeString()}</p></div><div class="row"><button type="button" class="go" data-act="dref">Refresh</button><button type="button" class="ghost" data-act="dcopy">Copy roster</button><button type="button" class="ghost" data-act="ddel">${D.arm?'Click again to delete the class':'Delete class'}</button></div></div>
  ${D.msg?`<p class="alert">${esc(D.msg)}</p>`:''}
  ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nickname</th><th>Level</th><th>Sigils</th><th>Stars</th><th>Accuracy</th><th>Needs practice</th><th>Last played</th><th><span hidden>Remove</span></th></tr></thead><tbody>${rows.map(r=>`<tr><td data-l="Nickname"><b>${esc(r.nick)}</b></td><td data-l="Level">${esc(r.lvl)}</td><td data-l="Sigils">${r.cr} of 5</td><td data-l="Stars">${r.st} of 105</td><td data-l="Accuracy">${r.acc==null?'–':r.acc+'%'}</td><td data-l="Needs practice">${r.weak?`<span class="warn">${esc(r.weak)}</span>`:'–'}</td><td data-l="Last played">${r.last?ago(r.last):'not yet'}</td><td><button type="button" class="ghost" data-act="drm:${esc(r.id)}">${D.rm===r.id?'Confirm remove':'Remove'}</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="alert">No students yet. Give them the class code above. They join from the Class tab in Math Quest.</p>'}
+ ${focusView(D)}
  ${skillsView(D)}
  ${tops.length?`<h3>Class accuracy by topic</h3><p class="note">Lowest first, across all students.</p><div class="rep">${tops.map(([k,[n,r]])=>{const p=Math.round(r/n*100);return`<div class="rr"><span>${esc(ALLT[k])}</span><span class="t"><i style="width:${p}%"></i></span><span>${p}%</span></div>`}).join('')}</div>`:''}`};
-const openDash=async(key,msg='')=>{$('tMsg').textContent='Opening the class…';try{const j=await rpc('mq_report',{p_teacher_key:key});S.dash={key,name:j.name,code:j.code,students:j.students||[],at:Date.now(),msg};if(!S.tcls.some(t=>t.key===key)){S.tcls.push({key,name:j.name,code:j.code});save()}$('tMsg').textContent='';renderClass()}catch(e){$('tMsg').textContent=em(e)}};
+const openDash=async(key,msg='')=>{$('tMsg').textContent='Opening the class…';try{const j=await rpc('mq_report',{p_teacher_key:key});S.dash={key,name:j.name,code:j.code,students:j.students||[],focus:j.focus&&typeof j.focus==='object'?j.focus:null,at:Date.now(),msg};if(!S.tcls.some(t=>t.key===key)){S.tcls.push({key,name:j.name,code:j.code});save()}$('tMsg').textContent='';renderClass()}catch(e){$('tMsg').textContent=em(e)}};
 const dashAct=async(a,v)=>{const D=S.dash;if(!D)return;
  if(a==='dref')openDash(D.key);
+ else if(a==='fsave'||a==='fclear'){const E=D.fe,u=$('fUntil');if(u&&u.value)E.until=u.value;if(a==='fsave'&&(!E.t.size||!/^\d{4}-\d\d-\d\d$/.test(E.until))){D.msg='Pick at least one skill and an end date.';return renderDash()}
+  try{const r=await rpc('mq_set_focus',{p_teacher_key:D.key,p_focus:a==='fclear'?null:{band:E.band,t:[...E.t],until:E.until}});D.focus=r.focus||null;if(a==='fclear')E.t=new Set();D.msg=a==='fclear'?'Focus cleared.':'Focus saved. Students get it the next time their progress saves.'}catch(e){D.msg=em(e)}renderDash()}
  else if(a==='dskill'){const B=BANDS.find(b=>b.id===v);if(!B)return;const L=D.students.filter(s=>s.data&&s.data.band===v),f=c=>c?(c.L?'Level '+Math.round(c.L)+' ':'')+c.acc+'% ('+c.r+'/'+c.n+')':'-';const t=[`${D.name}, ${B.name} skills`,['Nickname',...B.topics.map(x=>`${x.name} [${x.std||''}]`)].join('\t'),...L.map(s=>[s.nick,...B.topics.map(x=>f(skCell(s.data,v+':'+x.id)))].join('\t'))].join('\n');try{await navigator.clipboard.writeText(t);D.msg='Skills table copied. Paste it into a spreadsheet.'}catch(e){D.msg='Copy was blocked by the browser.'}renderDash()}
  else if(a==='dcopy'){const t=[`${D.name} (class code ${D.code})`,'Nickname, Level, Sigils, Stars, Accuracy, Needs practice, Last played',...D.students.map(stuRow).map(r=>[r.nick,r.lvl,r.cr+' of 5',r.st+' of 105',r.acc==null?'-':r.acc+'%',r.weak||'-',r.last?ago(r.last):'not yet'].join(', '))].join('\n');try{await navigator.clipboard.writeText(t);D.msg='Roster copied.'}catch(e){D.msg='Copy was blocked by the browser.'}renderDash()}
  else if(a==='ddel'){if(!D.arm){D.arm=1;D.msg='Deleting the class removes every student and all their class progress from the server. It cannot be undone.';renderDash();return}
@@ -1262,9 +1278,12 @@ const petFollow=(p,dt)=>{if(!S.pet){Wd.pet=null;return}const q=Wd.pet||(Wd.pet={
 /* ---------- 3D world bridge ---------- */
 const skOf=t=>(S.sk||{})[S.band+':'+t];
 const skAdj=(c,ok)=>{if(!S.sk)S.sk={};const k=S.band+':'+c.t,cur=S.sk[k]||c.d;S.sk[k]=Math.max(1,Math.min(5,cur+(ok?(c.d>=cur?.34:.17):-.4)))};
-const makeQ=(L,d)=>{let t=L[0];if(L.length>1){const ws=L.map(x=>{const lv=skOf(x.id),st=S.stats[S.band+':'+x.id]||[0,0],acc=st[0]?st[1]/st[0]:.7;return 1+(lv?5-lv:2)+(acc<.7?2:0)}),sum=ws.reduce((a,b)=>a+b,0);let r=Math.random()*sum;t=L[L.length-1];for(let k=0;k<L.length;k++){r-=ws[k];if(r<=0){t=L[k];break}}}
- const lv=skOf(t.id),dd=Math.max(1,Math.min(5,Math.round(lv?(lv*2+d)/3:d)));const n=t.g(dd);return{...n,t:t.id,d:dd}};
-const qHtml=c=>{const t=band().topics.find(x=>x.id===c.t);return`<p class="c3t">${t?t.name:''} · ${'★'.repeat(c.d)}</p>${c.p?`<p class="c3p">${c.p}</p>`:''}${c.pic?`<div class="c3pic">${c.pic}</div>`:''}<p class="c3qq">${c.q}</p>`};
+// the teacher's focus: skills in the student's band, until the end of the chosen day
+const fDay=f=>{const d=new Date(f.until+'T23:59:59');return isNaN(d)?null:d};
+const focusOn=()=>{const f=S.cls&&S.cls.focus;if(!f||f.band!==S.band||!Array.isArray(f.t)||!fDay(f)||fDay(f)<new Date())return null;const T=band().topics.filter(t=>f.t.includes(t.id));return T.length?T:null};
+const makeQ=(L,d)=>{const F=focusOn();let fx=false;if(F&&Math.random()<(L.length===1?.35:.6)){L=F;fx=true}let t=L[0];if(L.length>1){const ws=L.map(x=>{const lv=skOf(x.id),st=S.stats[S.band+':'+x.id]||[0,0],acc=st[0]?st[1]/st[0]:.7;return 1+(lv?5-lv:2)+(acc<.7?2:0)}),sum=ws.reduce((a,b)=>a+b,0);let r=Math.random()*sum;t=L[L.length-1];for(let k=0;k<L.length;k++){r-=ws[k];if(r<=0){t=L[k];break}}}
+ const lv=skOf(t.id),dd=Math.max(1,Math.min(5,Math.round(lv?(lv*2+d)/3:d)));const n=t.g(dd);return{...n,t:t.id,d:dd,fx:fx||!!(F&&F.includes(t))}};
+const qHtml=c=>{const t=band().topics.find(x=>x.id===c.t);return`<p class="c3t">${t?t.name:''} · ${'★'.repeat(c.d)}${c.fx?' · <span class="fxtag">Class focus</span>':''}</p>${c.p?`<p class="c3p">${c.p}</p>`:''}${c.pic?`<div class="c3pic">${c.pic}</div>`:''}<p class="c3qq">${c.q}</p>`};
 const gradeQ=(c,raw,ctx)=>{const u=c.kind==='time'?ptime(raw):pnum(raw);if(Number.isNaN(u))return{err:c.kind==='time'?'Type the time like 3:45.':'Type a number, like 12, −3, 2.5 or 3/4.'};
  const ok=c.kind==='time'?u===c.a:Math.abs(u-c.a)<=(c.tol||1e-6);statAdd(c.t,ok);skAdj(c,ok);let coins=0,heal=0;
  if(ok){ctx.streak=(ctx.streak||0)+1;qEv('streak',ctx.streak);gainXp(4+2*c.d);coins=2+c.d+pp('c');S.coins+=coins;heal=pp('h');sfx('correct');sfx('coin',.3)}else ctx.streak=0;
@@ -1275,7 +1294,7 @@ const award3d=(i,right,tries,earned)=>{syncSoon();const boss=i%7===6,acc=tries?r
 const foeHit=(wi,boss,kind)=>kind==='roam'?Math.max(3,8+4*wi-2*S.up.a-pp('b')):Math.max(4,Math.round((22+5*wi+(boss?6:0)-4*S.up.a)*.65)-pp('b'));
 const can3d=()=>{if(S.gfx==='2d')return false;try{return!!document.createElement('canvas').getContext('webgl2')}catch(e){return false}};
 const W3={mod:null,api:null,loading:null,fail:0};
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))Object.assign(window,{__W3:W3,__T:{BANDS,rpc,save,doSync,get S(){return S},enterArea,go,interact,area,startStage,unlocked}});
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))Object.assign(window,{__W3:W3,__T:{BANDS,makeQ,nodeTopic,bossTopics,rpc,save,doSync,get S(){return S},enterArea,go,interact,area,startStage,unlocked}});
 const MQ={get S(){return S},ensureArea,nearest,what,interact,free,cleared,unlocked,blocked,gateOpen,itemOn,monOf,WORLDS,nodeTopic,bossTopics,qMark,gk,DL,closeDlg,modal,closeModal,toast,sfx,save,renderCoins,maxHp,dmg,pp,pet,lvl,go,playScene,LORE,ART,ARMC,WPC,API,PUB,rpc,em,esc,qEv,gainXp,makeQ,qHtml,gradeQ,award3d,foeHit,Wd};
 const start3d=()=>{if(W3.api)return Promise.resolve(W3.api);if(W3.loading)return W3.loading;$('w3load').hidden=false;
  W3.loading=import('./world3d.js?v=6').then(m=>{W3.mod=m;return m.init(MQ,$('wv'))}).then(api=>{W3.api=api;$('w3load').hidden=true;return api}).catch(err=>{console.error(err);W3.fail=1;$('w3load').hidden=true;W3.loading=null;toast('The 3D world could not load here, so the classic map is shown.');renderWorld();throw err});return W3.loading};
@@ -1296,7 +1315,7 @@ $('actBtn').addEventListener('click',()=>{if(Wd.near)interact(Wd.near)});
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const[a,v]=el.dataset.act.split(':');
- if(['nav','band','chip','leave','tcls','dref','dcopy','ddel','drm','sskip','dband','dskill'].includes(a))sfx('tick');
+ if(['nav','band','chip','leave','tcls','dref','dcopy','ddel','drm','sskip','dband','dskill','fband','ftog','fsave','fclear'].includes(a))sfx('tick');
  if(a==='nav'){v==='map'?adventure():v==='free'?startFree():go(v)}
  else if(a==='band'){if(v===S.band)return;S.band=v;save();if(S.view==='battle')S.b.mode==='free'?startFree():go('map');else render()}
  else if(a==='node')startStage(+v);
@@ -1305,7 +1324,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(a==='ban'){BA[v]&&BA[v]()}
  else if(a==='leave'){go('map');syncSoon()}
  else if(a==='tcls'){const t=S.tcls[+v];if(t)openDash(t.key)}
- else if(['dref','dcopy','ddel','drm','dskill'].includes(a))dashAct(a,v);else if(a==='dband'&&S.dash){S.dash.sb=v;renderDash();const h=$('skH');h&&h.scrollIntoView({block:'nearest'})}
+ else if(['dref','dcopy','ddel','drm','dskill'].includes(a))dashAct(a,v);else if(['fsave','fclear'].includes(a))dashAct(a,v);else if((a==='fband'||a==='ftog')&&S.dash&&S.dash.fe){const E=S.dash.fe,u=$('fUntil');if(u&&u.value)E.until=u.value;if(a==='fband'){if(E.band!==v){E.band=v;E.t=new Set()}}else E.t.has(v)?E.t.delete(v):E.t.add(v);renderDash();const h=$('fH');h&&h.scrollIntoView({block:'nearest'})}
+ else if(a==='dband'&&S.dash){S.dash.sb=v;renderDash();const h=$('skH');h&&h.scrollIntoView({block:'nearest'})}
  else if((a==='snext'||a==='sskip')&&!S.scene)return;
  else if(a==='snext'){S.scene.i++;const ln=SC[S.scene.id][S.scene.i];sfx('blip',0,ln?{pi:4,bolt:0,king:-10}[ln[0]]:7);S.scene.i>=SC[S.scene.id].length?endScene():renderStory()}
  else if(a==='sskip')endScene();
