@@ -147,6 +147,13 @@ label{display:block;font-weight:800;margin-bottom:6px}
 .code{font:800 22px/1.3 ui-monospace,Consolas,monospace;background:var(--bg);border:2px dashed var(--line);border-radius:6px;padding:10px 14px;margin:8px 0;overflow-wrap:anywhere}
 #loadCode{font-size:17px;flex:1;min-width:200px}
 .rep{display:grid;gap:10px}
+.skwrap{border:1px solid var(--line);border-radius:10px;max-height:70vh}.skt{border-collapse:separate;border-spacing:0;font-size:14px;width:auto;min-width:100%}
+.skt th,.skt td{border-bottom:1px solid var(--line);padding:6px 8px;white-space:nowrap}.skt thead th{position:sticky;top:0;background:var(--panel);z-index:2;vertical-align:bottom;text-align:center;font-size:13px;color:var(--ink)}
+.skt thead th span{display:block;max-width:7.5em;white-space:normal;line-height:1.15}.skt thead th small{display:block;color:var(--muted);font-weight:600;font-size:11px;margin-top:2px}
+.skt tbody th{position:sticky;left:0;background:var(--panel);z-index:1;text-align:left}.skt thead th:first-child{left:0;z-index:3;text-align:left}
+.sk{text-align:center;min-width:3.6em}.sk b{display:block;font-size:15px}.sk small{display:block;font-size:11px;opacity:.85}
+.sk.high{background:#1f4a32;color:#c9f2d8}.sk.mid{background:#4a3c18;color:#f6e2a8}.sk.low{background:#5a1f26;color:#ffd0d4}.sk.few{background:#262033;color:var(--muted)}.sk.none{color:#5c5268}
+.skt tr.avg th,.skt tr.avg td{border-top:2px solid var(--pink)}.skkey{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.skkey .sk{padding:2px 10px;border-radius:99px;font-size:13px;min-width:0}
 .rr{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4em;gap:10px;align-items:center}
 .rr .t{height:18px;border-radius:999px;background:var(--bg);border:2px solid var(--line);overflow:hidden}
 .rr .t i{display:block;height:100%;background:var(--top)}
@@ -440,7 +447,7 @@ body:has(#vMap:not([hidden]) #wv.w3) header.band{padding-block:6px}body:has(#vMa
     <h2>How Math Quest works</h2>
     <ul class="howto">
       <li><b>Explore in 3D</b>Students run through Haven and five lands, dodge and roll in real-time battles, and answer a math question to cast each spell. Time slows while they work it out. On older computers, choose low graphics or the classic 2D map under the game.</li>
-      <li><b>Standards and difficulty</b>45 skills are matched to Common Core standards, shown on each skill card in the Quest log. Many questions are word problems. Each skill gets harder or easier from level 1 to 5 as a student answers.</li>
+      <li><b>Standards and difficulty</b>45 skills are matched to Common Core standards, shown on each skill card in the Quest log, and in the Skills by standard table on your class dashboard. Many questions are word problems. Each skill gets harder or easier from level 1 to 5 as a student answers.</li>
       <li><b>Class parties</b>Students in the same class can team up, 2 to 4 at a time, to defeat the champion of each land. They see only nicknames and preset messages. There is no typed chat.</li>
       <li><b>5 worlds, 35 stages</b>Each guardian practises one topic at the chosen grade level. Each world's boss mixes all of that world's topics.</li>
       <li><b>Stars mean mastery</b>3 stars for 90% correct, 2 stars for 70%. A boss opens only after 12 stars in its world, so guessing doesn't get far.</li>
@@ -815,7 +822,7 @@ const em=e=>ERR[e.message]||ERR.network;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ALLT=Object.fromEntries(BANDS.flatMap(b=>b.topics.map(t=>[b.id+':'+t.id,t.name])));
 const ago=iso=>{const d=Math.floor((Date.now()-new Date(iso))/864e5);return d<1?'today':d===1?'yesterday':d+' days ago'};
-const syncData=()=>({v:1,band:S.band,cr:WORLDS.filter((w,i)=>cleared(i*7+6)).length,st:S.stars.reduce((a,b)=>a+b,0),stars:S.stars.join(''),coins:S.coins,up:[S.up.w,S.up.a,S.up.c],flv:S.flv,stats:S.stats});
+const syncData=()=>({v:1,band:S.band,cr:WORLDS.filter((w,i)=>cleared(i*7+6)).length,st:S.stars.reduce((a,b)=>a+b,0),stars:S.stars.join(''),coins:S.coins,up:[S.up.w,S.up.a,S.up.c],flv:S.flv,stats:S.stats,sk:Object.fromEntries(Object.entries(S.sk||{}).filter(([k,v])=>ALLT[k]&&v>=1&&v<=5).map(([k,v])=>[k,Math.round(v*10)/10]))});
 let syncT=0;
 const syncSoon=()=>{if(!S.cls)return;clearTimeout(syncT);syncT=setTimeout(doSync,1200)};
 const doSync=async()=>{const c=S.cls;if(!c)return;try{await rpc('mq_sync',{p_student:c.sid,p_key:c.skey,p_data:syncData()});c.last=new Date().toISOString();c.err=0}catch(e){if(e.message==='not_found'){S.cls=null;S.clsNote=ERR.not_found}else c.err=1}save();if(S.view==='class')renderClass()};
@@ -828,16 +835,32 @@ const renderClass=()=>{const c=S.cls;$('joinBox').hidden=!!c;$('inBox').hidden=!
 const stuRow=s=>{const d=s.data&&typeof s.data==='object'?s.data:{},b=BANDS.find(x=>x.id===d.band),st=d.stats&&typeof d.stats==='object'?d.stats:{},pre=(b?b.id:'')+':';let n=0,r=0,weak=null;
  for(const[k,v]of Object.entries(st)){if(!k.startsWith(pre)||!Array.isArray(v)||!ALLT[k])continue;const a=+v[0]||0,c=+v[1]||0;n+=a;r+=c;if(a>=5&&c/a<.7&&(!weak||c/a<weak[1]))weak=[ALLT[k],c/a]}
  return{id:s.id,nick:s.nick,lvl:b?b.name:'–',cr:+d.cr||0,st:+d.st||0,acc:n?Math.round(r/n*100):null,weak:weak?weak[0]:'',last:d.v?s.updated:null}};
+// one row per student, one column per skill: level 1 to 5 and accuracy
+const skCell=(d,k)=>{const st=d.stats&&Array.isArray(d.stats[k])?d.stats[k]:null,n=st?+st[0]||0:0,r=st?+st[1]||0:0,lv=d.sk&&+d.sk[k];if(!n)return null;const L=lv>=1&&lv<=5?lv:null;return{n,r,acc:Math.round(r/n*100),L}};
+const skTone=c=>!c?'':c.n<3?'few':c.acc<60?'low':c.acc>=80?'high':'mid';
+const skillsView=D=>{const by={};for(const s of D.students){const d=s.data&&typeof s.data==='object'?s.data:{};if(BANDS.some(b=>b.id===d.band))(by[d.band]=by[d.band]||[]).push(s)}
+ const ids=BANDS.map(b=>b.id).filter(id=>by[id]);if(!ids.length)return'';const sb=ids.includes(D.sb)?D.sb:ids.slice().sort((a,b)=>by[b].length-by[a].length)[0],B=BANDS.find(b=>b.id===sb),L=by[sb];
+ const col=B.topics.map(t=>{const cs=L.map(s=>skCell(s.data,sb+':'+t.id)).filter(Boolean),n=cs.reduce((a,c)=>a+c.n,0),r=cs.reduce((a,c)=>a+c.r,0),lv=cs.filter(c=>c.L).map(c=>c.L);return{n,acc:n?Math.round(r/n*100):null,L:lv.length?lv.reduce((a,b)=>a+b,0)/lv.length:null,k:cs.length}});
+ const cell=c=>c?`<td class="sk ${skTone(c)}" title="${c.L?'Level '+c.L.toFixed(1)+' of 5 · ':''}${c.r} of ${c.n} correct"><b>${c.L?'L'+Math.round(c.L):'–'}</b><small>${c.acc}%</small></td>`:'<td class="sk none" title="Not practised yet">·</td>';
+ return`<h3 id="skH">Skills by standard</h3><p class="note">Each student's level in every skill, from 1 to 5, and the share of answers correct. Levels rise as students answer correctly and fall when they struggle. Colours show accuracy: 80% or more is strong, under 60% needs help. Hover over a cell for the exact count.</p>
+ ${ids.length>1?`<div class="seg" role="group" aria-label="Grade band" style="margin-bottom:10px">${ids.map(id=>`<button type="button" aria-pressed="${id===sb}" data-act="dband:${id}">${esc(BANDS.find(b=>b.id===id).name)} (${by[id].length})</button>`).join('')}</div>`:''}
+ <p class="skkey"><span class="sk high">Strong</span><span class="sk mid">Getting there</span><span class="sk low">Needs help</span><span class="sk few">Fewer than 3 answers</span><span class="sk none">Not practised</span></p>
+ <div class="scroll skwrap"><table class="skt"><thead><tr><th scope="col">Student</th>${B.topics.map(t=>`<th scope="col"><span>${esc(t.name)}</span><small>${esc(t.std||'')}</small></th>`).join('')}</tr></thead><tbody>
+ ${L.map(s=>`<tr><th scope="row">${esc(s.nick)}</th>${B.topics.map(t=>cell(skCell(s.data,sb+':'+t.id))).join('')}</tr>`).join('')}
+ <tr class="avg"><th scope="row">Class</th>${col.map(c=>c.n?`<td class="sk ${skTone({n:c.n,acc:c.acc,L:c.L})}" title="${c.k} student${c.k===1?'':'s'} practised this"><b>${c.L?'L'+c.L.toFixed(1):'–'}</b><small>${c.acc}%</small></td>`:'<td class="sk none">·</td>').join('')}</tr></tbody></table></div>
+ <div class="row" style="margin-top:10px"><button type="button" class="ghost" data-act="dskill:${sb}">Copy skills table</button></div>`};
 const renderDash=()=>{const D=S.dash,el=$('dash');el.hidden=!D;if(!D)return;const rows=D.students.map(stuRow),agg={};
  for(const s of D.students){const st=s.data&&s.data.stats;if(!st||typeof st!=='object')continue;for(const[k,v]of Object.entries(st)){if(!ALLT[k]||!Array.isArray(v))continue;const a=agg[k]||(agg[k]=[0,0]);a[0]+=+v[0]||0;a[1]+=+v[1]||0}}
  const tops=Object.entries(agg).filter(([,v])=>v[0]>0).sort((a,b)=>a[1][1]/a[1][0]-b[1][1]/b[1][0]);
  el.innerHTML=`<div class="dh"><div><h2>${esc(D.name)}</h2><p>Class code for students: <span class="code">${esc(D.code)}</span></p><p class="note">${rows.length} student${rows.length===1?'':'s'} · updated at ${new Date(D.at).toLocaleTimeString()}</p></div><div class="row"><button type="button" class="go" data-act="dref">Refresh</button><button type="button" class="ghost" data-act="dcopy">Copy roster</button><button type="button" class="ghost" data-act="ddel">${D.arm?'Click again to delete the class':'Delete class'}</button></div></div>
  ${D.msg?`<p class="alert">${esc(D.msg)}</p>`:''}
  ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nickname</th><th>Level</th><th>Sigils</th><th>Stars</th><th>Accuracy</th><th>Needs practice</th><th>Last played</th><th><span hidden>Remove</span></th></tr></thead><tbody>${rows.map(r=>`<tr><td data-l="Nickname"><b>${esc(r.nick)}</b></td><td data-l="Level">${esc(r.lvl)}</td><td data-l="Sigils">${r.cr} of 5</td><td data-l="Stars">${r.st} of 105</td><td data-l="Accuracy">${r.acc==null?'–':r.acc+'%'}</td><td data-l="Needs practice">${r.weak?`<span class="warn">${esc(r.weak)}</span>`:'–'}</td><td data-l="Last played">${r.last?ago(r.last):'not yet'}</td><td><button type="button" class="ghost" data-act="drm:${esc(r.id)}">${D.rm===r.id?'Confirm remove':'Remove'}</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="alert">No students yet. Give them the class code above. They join from the Class tab in Math Quest.</p>'}
+ ${skillsView(D)}
  ${tops.length?`<h3>Class accuracy by topic</h3><p class="note">Lowest first, across all students.</p><div class="rep">${tops.map(([k,[n,r]])=>{const p=Math.round(r/n*100);return`<div class="rr"><span>${esc(ALLT[k])}</span><span class="t"><i style="width:${p}%"></i></span><span>${p}%</span></div>`}).join('')}</div>`:''}`};
 const openDash=async(key,msg='')=>{$('tMsg').textContent='Opening the class…';try{const j=await rpc('mq_report',{p_teacher_key:key});S.dash={key,name:j.name,code:j.code,students:j.students||[],at:Date.now(),msg};if(!S.tcls.some(t=>t.key===key)){S.tcls.push({key,name:j.name,code:j.code});save()}$('tMsg').textContent='';renderClass()}catch(e){$('tMsg').textContent=em(e)}};
 const dashAct=async(a,v)=>{const D=S.dash;if(!D)return;
  if(a==='dref')openDash(D.key);
+ else if(a==='dskill'){const B=BANDS.find(b=>b.id===v);if(!B)return;const L=D.students.filter(s=>s.data&&s.data.band===v),f=c=>c?(c.L?'Level '+Math.round(c.L)+' ':'')+c.acc+'% ('+c.r+'/'+c.n+')':'-';const t=[`${D.name}, ${B.name} skills`,['Nickname',...B.topics.map(x=>`${x.name} [${x.std||''}]`)].join('\t'),...L.map(s=>[s.nick,...B.topics.map(x=>f(skCell(s.data,v+':'+x.id)))].join('\t'))].join('\n');try{await navigator.clipboard.writeText(t);D.msg='Skills table copied. Paste it into a spreadsheet.'}catch(e){D.msg='Copy was blocked by the browser.'}renderDash()}
  else if(a==='dcopy'){const t=[`${D.name} (class code ${D.code})`,'Nickname, Level, Sigils, Stars, Accuracy, Needs practice, Last played',...D.students.map(stuRow).map(r=>[r.nick,r.lvl,r.cr+' of 5',r.st+' of 105',r.acc==null?'-':r.acc+'%',r.weak||'-',r.last?ago(r.last):'not yet'].join(', '))].join('\n');try{await navigator.clipboard.writeText(t);D.msg='Roster copied.'}catch(e){D.msg='Copy was blocked by the browser.'}renderDash()}
  else if(a==='ddel'){if(!D.arm){D.arm=1;D.msg='Deleting the class removes every student and all their class progress from the server. It cannot be undone.';renderDash();return}
   try{await rpc('mq_delete_class',{p_teacher_key:D.key});S.tcls=S.tcls.filter(t=>t.key!==D.key);S.dash=null;save();$('tMsg').textContent='The class was deleted.';renderClass()}catch(e){D.arm=0;D.msg=em(e);renderDash()}}
@@ -1252,7 +1275,7 @@ const award3d=(i,right,tries,earned)=>{syncSoon();const boss=i%7===6,acc=tries?r
 const foeHit=(wi,boss,kind)=>kind==='roam'?Math.max(3,8+4*wi-2*S.up.a-pp('b')):Math.max(4,Math.round((22+5*wi+(boss?6:0)-4*S.up.a)*.65)-pp('b'));
 const can3d=()=>{if(S.gfx==='2d')return false;try{return!!document.createElement('canvas').getContext('webgl2')}catch(e){return false}};
 const W3={mod:null,api:null,loading:null,fail:0};
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))Object.assign(window,{__W3:W3,__T:{rpc,save,doSync,get S(){return S},enterArea,go,interact,area,startStage,unlocked}});
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))Object.assign(window,{__W3:W3,__T:{BANDS,rpc,save,doSync,get S(){return S},enterArea,go,interact,area,startStage,unlocked}});
 const MQ={get S(){return S},ensureArea,nearest,what,interact,free,cleared,unlocked,blocked,gateOpen,itemOn,monOf,WORLDS,nodeTopic,bossTopics,qMark,gk,DL,closeDlg,modal,closeModal,toast,sfx,save,renderCoins,maxHp,dmg,pp,pet,lvl,go,playScene,LORE,ART,ARMC,WPC,API,PUB,rpc,em,esc,qEv,gainXp,makeQ,qHtml,gradeQ,award3d,foeHit,Wd};
 const start3d=()=>{if(W3.api)return Promise.resolve(W3.api);if(W3.loading)return W3.loading;$('w3load').hidden=false;
  W3.loading=import('./world3d.js?v=6').then(m=>{W3.mod=m;return m.init(MQ,$('wv'))}).then(api=>{W3.api=api;$('w3load').hidden=true;return api}).catch(err=>{console.error(err);W3.fail=1;$('w3load').hidden=true;W3.loading=null;toast('The 3D world could not load here, so the classic map is shown.');renderWorld();throw err});return W3.loading};
@@ -1273,7 +1296,7 @@ $('actBtn').addEventListener('click',()=>{if(Wd.near)interact(Wd.near)});
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const[a,v]=el.dataset.act.split(':');
- if(['nav','band','chip','leave','tcls','dref','dcopy','ddel','drm','sskip'].includes(a))sfx('tick');
+ if(['nav','band','chip','leave','tcls','dref','dcopy','ddel','drm','sskip','dband','dskill'].includes(a))sfx('tick');
  if(a==='nav'){v==='map'?adventure():v==='free'?startFree():go(v)}
  else if(a==='band'){if(v===S.band)return;S.band=v;save();if(S.view==='battle')S.b.mode==='free'?startFree():go('map');else render()}
  else if(a==='node')startStage(+v);
@@ -1282,7 +1305,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(a==='ban'){BA[v]&&BA[v]()}
  else if(a==='leave'){go('map');syncSoon()}
  else if(a==='tcls'){const t=S.tcls[+v];if(t)openDash(t.key)}
- else if(['dref','dcopy','ddel','drm'].includes(a))dashAct(a,v);
+ else if(['dref','dcopy','ddel','drm','dskill'].includes(a))dashAct(a,v);else if(a==='dband'&&S.dash){S.dash.sb=v;renderDash();const h=$('skH');h&&h.scrollIntoView({block:'nearest'})}
  else if((a==='snext'||a==='sskip')&&!S.scene)return;
  else if(a==='snext'){S.scene.i++;const ln=SC[S.scene.id][S.scene.i];sfx('blip',0,ln?{pi:4,bolt:0,king:-10}[ln[0]]:7);S.scene.i>=SC[S.scene.id].length?endScene():renderStory()}
  else if(a==='sskip')endScene();

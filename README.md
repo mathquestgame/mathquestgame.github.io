@@ -17,7 +17,7 @@ Play it at https://mathquestgame.github.io
 - **Levels:** correct answers, lessons and chests give XP; your level shows in the header and in battle
 - **Coins and the Forge:** earn coins for correct answers and spend them on weapon, armor and amulet upgrades
 - **Free practice:** endless mode with teacher-chosen topics
-- **Class codes:** teachers create a class and share a 6-character code; students join with a nickname, and a class dashboard shows each student's Sigils, stars, accuracy, weakest topic and last played date
+- **Class codes:** teachers create a class and share a 6-character code; students join with a nickname, and a class dashboard shows each student's Sigils, stars, accuracy, weakest topic and last played date A "Skills by standard" table shows every student's level (1–5) and accuracy in each Common Core skill, with a class average row, and copies into a spreadsheet.
 - **45 skills matched to Common Core standards**, many with word problems: from adding and telling time to quadratics, trig and logarithms
 - **Privacy:** no accounts and no personal data; progress stays in the browser, and save codes move it between devices (grade, gear, stars, coins and pets; older codes still work)
 
